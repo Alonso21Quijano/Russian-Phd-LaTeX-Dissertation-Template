@@ -104,536 +104,536 @@
 
 %%% --- Глава 1 ---------------------------------------------------------------
 
-\begin{frame}[noframenumbering]\frametitle{Модели окружающего пространства}
-	\footnotesize
-	В работе исследуются \textbf{двумерные модели} --- модели, проецирующие объекты, окружающие БТС, на плоскость его движения. Как правило, этой информации достаточно для корректного планирования движения БТС.
-
-	Среди существующих двумерных моделей можно выделить три категории:
-	\includegraphics[width=\linewidth]{Presentation/images/models}
-\end{frame}
-
-\begin{frame}[noframenumbering]\frametitle{Классификации алгоритмов комплексирования данных}
-	\footnotesize
-	\textbf{По стадии обработки данных:}
-	\begin{itemize}
-		\item раннее --- объединяются необработанные данные с датчиков;
-		\item промежуточное --- объединяются извлечённые из данных признаки;
-		\item позднее --- целевая задача решается для каждого датчика отдельно, гипотезы объединяются.
-	\end{itemize}
-
-	\textbf{По используемому математическому аппарату:}
-	\begin{itemize}
-		\item вероятностные модели (байесовский вывод, теория Демпстера--Шафера);
-		\item метод наименьших квадратов (фильтр Калмана, эллипсоиды неопределённости);
-		\item интеллектуальное комплексирование (нечёткая логика, нейросетевые и генетические алгоритмы).
-	\end{itemize}
-
-	\textbf{По характеру взаимодействия данных:} конкурирующее, дополняющее, кооперативное.
-\end{frame}
-
-%%% --- Монокулярный алгоритм L-Shape (промежуточный результат главы 2) -------
-
-\begin{frame}[noframenumbering]{Задача проекции визуальных детекций на плоскость движения БТС}
-	\begin{minipage}{0.6\linewidth}
-	 \fontsize{7}{8}\selectfont
-	\textbf{Имея:}
-	\begin{itemize}
-		\item детекции окружающих транспортных средств (ТС), полученного с камеры БТС в виде обрамляющих рамок с границами параллельными границам изображения: $\{d_0, \dots d_n\}, d_i = \left(u_{min_i}, v_{min_i}, u_{max_i}, v_{max_i}\right) \in \left(\left[0,\dots H-1\right]\times\left[0,\dots, W-1\right]\right)^2$, где $W$, $H$ -- ширина и высота изображения в пикс.,
-		\item семантическую сегментацию проезжей части для этого же изображения: $S: \left[0\dots H-1\right]\times\left[0\dots W-1\right] \rightarrow \{0,1\}$,
-		\item внутреннюю и внешнюю калибровки камеры,
-	\end{itemize}
-	\textbf{необходимо оценить} положение окружающих ТС в виде ориентированных ограничивающих рамок на плоскости $OXY$: $\{b_0,\dots, b_n\}, b_i=\left(x_{c,i}, y_{c,i}, \theta_i, w_i, h_i\right)\in\mathbb{R}^2 \times \left[-\pi, \pi\right) \times \mathbb{R}^2$, где $x_{c,i}, y_{c,i}$ -- положение центра рамки на плоскости $OXY$, $\theta_i$ -- угол поворота рамки, $w_i, h_i$ -- ширина и длина рамки.
-
-	Для решения задачи делаются следующие предположения:
-	\begin{itemize}
-		\item все ТС находятся на проезжей части;
-		\item проезжая часть лежит в плоскости $OXY$.
-	\end{itemize}
-	\end{minipage}
-	\begin{minipage}{0.39\linewidth}
-		\includegraphics[width=\linewidth]{projection_task}
-	\end{minipage}
-\end{frame}
-
-\begin{frame}[noframenumbering]{Алгоритм на основе модели L-Shape. Этап 1: проекция}
-    \begin{minipage}{0.5\linewidth}
-    	\footnotesize
-    	\begin{enumerate}
-    		\item Берём $N$ равномерно распределённых точек на нижней границе ограничивающей рамки.
-    		\item Каждая точка сдвигается к верху изображения пиксель за пикселем, пока не выйдет за пределы проезжей части.
-    		\item Строится выпуклая оболочка полученных точек, которая затем проецируется (центральная проекция) на $OXY$: $\{p_0, \dots p_L\}, p_i=(x_i, y_i)$.
-    	\end{enumerate}
-    \end{minipage}
-    \begin{minipage}{0.49\linewidth}
-	\centering
-	\includegraphics[width=\linewidth]{images/l-shape.png}
-	\end{minipage}
-\end{frame}
-
-\begin{frame}[noframenumbering]{Алгоритм на основе модели L-Shape. Этап 2: вписывание в рамку}
-	\footnotesize
-	\textbf{Дополнительные предположения:} на изображении видны не более двух смежных сторон ТС; смежные стороны ТС ортогональны.
-
-	Оцениваются параметры двух ортогональных прямых $l: y = kx + d_1$ и $l': x = -ky+d_2$, минимизирующие среднеквадратичное отклонение вписываемых точек:
-
-	$$\operatorname*{argmin}_{a}\left(Xa - y \right)^2 \Rightarrow a^* = \left(X^TX\right)^{-1}X^Ty,\quad \text{ESS} = a^{*T}X^TXa - 2 a^{*T}X^Ty - y^Ty$$
-
-	\begin{itemize}
-		\item Перебираются все точки разделения $m \in \{1,\dots,N-1\}$ множества вписываемых точек между $l$ и $l'$;
-		\item в качестве решения выбирается $a^*$ с наименьшей ESS;
-		\item \textbf{предложена реализация} с вычислительной сложностью $\Theta(N)$ за счёт инкрементального пересчёта $X^TX$ и $X^Ty$.
-	\end{itemize}
-\end{frame}
-
-\begin{frame}[allowframebreaks, noframenumbering]
-	\frametitle{Вписывание в рамку: вывод оптимальных параметров}
-	\small
-	Согласно сделанным предположениям, существует неизвестная заранее точка разделения $m$ вписываемых точек между прямыми $l$ и $l'$:
-	\begin{align*}
-		\exists m \in \{1,\dots,N - 1\}\hookrightarrow& \forall i \in \{1,\dots,m\}, p_i = (x_i, y_i) \in l;\\
-		&\forall i \in \{m+1,\dots,N\},p_i = (x_i, y_i) \in l'
-	\end{align*}
-
-	Для некоторого фиксированного $m$, задача минимизации выглядит следующим образом:
-
-	\begin{equation*}
-		\operatorname*{argmin}_{k, d_1,d_2}\left(\begin{pmatrix}
-			x_1 & 1 & 0 \\
-			x_2 & 1 & 0 \\
-			\vdots & \vdots  & \vdots  \\
-			x_{m} & 1 & 0 \\
-			-y_{m + 1} & 0 & 1 \\
-			\vdots & \vdots  & \vdots  \\
-			-y_{N} & 0 & 1 \\
-		\end{pmatrix}
-		\begin{pmatrix}
-			k \\
-			d_1\\
-			d_2 \\
-		\end{pmatrix} - \begin{pmatrix}
-			y_1 \\
-			y_2\\
-			\vdots \\
-			y_{m} \\
-			x_{m + 1} \\
-			\vdots \\
-			x_{N} \\
-		\end{pmatrix}\right)^2
-	\end{equation*}
-
-	Введя дополнительные обозначения, мы можем переписать это выражение следующим образом:
-
-	\begin{equation*}
-		\operatorname*{argmin}_{a}\left(\begin{pmatrix}
-			\widehat{x} & 1 & 0 \\
-			-\widehat{y} & 0 & 1 \\
-		\end{pmatrix}
-		a - \begin{pmatrix}
-			\widetilde{y} \\
-			\widetilde{x} \\
-		\end{pmatrix}\right)^2
-	\end{equation*}
-
-	И далее:
-
-	\begin{equation*}
-		\operatorname*{argmin}_{a}\left(Xa - y \right)^2
-	\end{equation*}
-
-	Решением данной задачи минимизации является:
-
-	\begin{align}
-		a^* &= \left(X^TX\right)^{-1}X^Ty \label{eq:optimal_lsh_sol}\\
-		\text{ESS} &= a^{*T}X^TXa - 2 a^{*T}X^Ty - y^Ty \label{eq:optimal_lsh_sol_mse}
-	\end{align}
-
-	Входящие в решение величины выражаются через семь сумм координат вписываемых точек, каждая из которых пересчитывается за фиксированное число операций при переходе от $m$ к $m+1$, что и даёт реализацию перебора со сложностью $\Theta(N)$.
-\end{frame}
-
-\begin{frame}[noframenumbering]
-	\frametitle{Результаты монокулярного алгоритма L-Shape}
-		\begin{table}
-			\footnotesize
-			\centering
-			\begin{tabular}{|p{0.16\textwidth}|p{0.09\textwidth}|p{0.09\textwidth}|p{0.09\textwidth}|p{0.09\textwidth}|p{0.1\textwidth}|p{0.09\textwidth}|}
-				\hline
-				\textbf{Характе\-ристика} & \textbf{Мин. площадь} & \textbf{Rotating PCA} & \textbf{Diagonal PCA} & \textbf{Longest Diagonal} & \textbf{Rotated Triangle} & \textbf{L-Shape}\\
-				\hline
-				Среднее & $0,294$ & $0,328$ & $0,321$ & $0,323$ & $0,301$ & \boldmath$0,337$ \\
-				\hline
-				\tiny СКО & $0,146$ & $0,144$ & $0,149$ & $0,156$ & $0,141$ & $0,141$ \\
-				\hline
-				Минимум & $0,059$  & $0,075$ & \boldmath$0,078$ & $0,074$ & $0,059$ & \boldmath$0,078$\\
-				\hline
-				$25$~\% & $0,198$ & $0,219$ & $0,202$ &$0,199$ & $0,208$ & \boldmath$0,230$ \\
-				\hline
-				$50$~\% & $0,257$ & $0,316$ & $0,316$ & $0,287$ & $0,264$ & \boldmath$0,328$ \\
-				\hline
-				$75$~\% & $0,383$ & $0,448$ & $0,445$ & $0,442$ & $0,425$ & \boldmath$0,451$ \\
-				\hline
-				Максимум & $0,649$ & $0,607$ & $0,622$ & $0,651$ & $0,579$ & \boldmath$0,713$ \\
-				\hline
-			\end{tabular}
-			\caption{\fontsize{6}{7}\selectfont Статистики полученных коэффициентов Жаккара для сравниваемых алгоритмов. Наилучшие значения выделены полужирным}
-		\end{table}
-
-	\vspace{-0.7em}
-	\footnotesize
-	\begin{itemize}
-		\item Предложенный алгоритм показывает наибольший средний коэффициент Жаккара: $0,337$ против $0,328$ у ближайшего из известных геометрических алгоритмов (прирост $2,7$~\%).
-		\item Превосходство сохраняется \textbf{во всём диапазоне} рассмотренных дальностей до препятствия.
-		\item Качество всех алгоритмов начинает снижаться для ТС, расположенных далее $10$~метров.
-	\end{itemize}
-\end{frame}
-
-\begin{frame}[noframenumbering]\frametitle{Экспериментальное исследование L-Shape: зависимость от дальности}
-	\begin{minipage}{0.4\linewidth}
-		\footnotesize
-		\begin{itemize}
-			\item \textbf{Показано}, что предлагаемый алгоритм превосходит аналоги: ближайший алгоритм имеет средний коэффициент Жаккара на $2,7$~\% ниже.
-			\item \textbf{Показано}, что качество всех алгоритмов начинает снижаться при оценке положения ТС, расположенных далее $10$~метров.
-		\end{itemize}
-	\end{minipage}
-	\begin{minipage}{0.59\linewidth}
-		\includegraphics[width=\linewidth]{images/l-shape_metrics}
-	\end{minipage}
-\end{frame}
-
-%%% --- Глава 2: комплексирование визуальных и лидарных данных ----------------
-
-\begin{frame}[noframenumbering]{Задача проекции визуальных детекций на основе комплексирования данных камеры и лидаров}
-\begin{minipage}{0.5\linewidth}
-	\fontsize{7}{8}\selectfont
-	\textbf{Имея:}
-	\begin{itemize}
-		\item детекции окружающих транспортных средств ТС с бортовой камеры,  $\{d_0, \dots d_n\}, d_i = \left(u_{min_i}, v_{min_i}, u_{max_i}, v_{max_i}\right) \in \left(\left[0,\dots H-1\right]\times\left[0,\dots, W-1\right]\right)^2$, где $W$, $H$ -- ширина и высота изображения в пикс.,
-		\item внутреннюю и внешнюю калибровки камеры,
-		\item \textbf{облако точек, полученного с лидаров БТС} $P: \{p_i, \dots, p_N\}, p_i\in\mathbb{R}^3 $
-	\end{itemize}
-	\textbf{необходимо оценить} положение окружающих ТС в виде ориентированных ограничивающих рамок на плоскости $OXY$: $\{b_0,\dots, b_n\}, b_i=\left(x_{c,i}, y_{c,i}, \theta_i, w_i, h_i\right)\in\mathbb{R}^2 \times \left[-\pi, \pi\right) \times \mathbb{R}^2$.
-
-	В рамках данной задачи \textbf{делается предположение}, что координата $z$ точек земли в лидарном облаке является реализацией некоторого гауссовского процесса.
-\end{minipage}
-\begin{minipage}{0.49\linewidth}
-	\includegraphics[width=\linewidth]{projection_with_lidars_task}
-\end{minipage}
-\end{frame}
-
-\begin{frame}[noframenumbering]{Ограничение: предположение о плоскости проезжей части}
-	\footnotesize
-	\begin{minipage}{0.55\linewidth}
-		\begin{itemize}
-			\item Предположение нарушается как из-за рельефа местности, так и в силу требований к конструкции дорожного покрытия: согласно п.~5.33 СП~34.13330.2021 покрытие имеет двускатный поперечный профиль на прямых участках и односкатный на виражах.
-			\item Дополнительный источник погрешности --- отклонение фактической внешней калибровки от измеренной (загрузка БТС, работа подвески, смещение датчиков).
-			\item Ошибка проецирования \textbf{растёт с удалением} от камеры.
-		\end{itemize}
-	\end{minipage}
-	\begin{minipage}{0.43\linewidth}
-		\centering
-		\includegraphics[width=\linewidth]{images/road_profile.jpg}
-	\end{minipage}
-\end{frame}
-
-\begin{frame}[noframenumbering]\frametitle{Выбор ядра регрессии гауссовского процесса}
-	\footnotesize
-	\begin{minipage}{0.48\linewidth}
-		Ядро Матерна ($\nu=3/2$) лучше справляется с аппроксимацией в точках разрыва функции; такие разрывы часто присутствуют в реальных сценах вокруг БТС, например в местах соединения проезжей части и тротуаров.
-		$$k(\mathbf{x}, \mathbf{x}') = \sigma_f^2 \left(1 + \frac{\sqrt{3} d}{l}\right) \exp\left(-\frac{\sqrt{3} d}{l}\right)$$
-		$$\widehat{z} = K_* K^{-1} \mathbf{z}, \quad \mathrm{Var}[z_*] = K_{**} - K_* K^{-1} K_*^\top$$
-	\end{minipage}
-	\hfill
-	\begin{minipage}{0.5\linewidth}
-		\centering
-		\includegraphics[width=\linewidth]{images/matern_justification}
-	\end{minipage}
-\end{frame}
-
-\begin{frame}[noframenumbering]\frametitle{Комплексирование камеры и лидаров: зависимость качества от дальности}
-	\begin{minipage}{0.4\linewidth}
-		\footnotesize
-		\begin{itemize}
-			\item Предложенный алгоритм сохраняет превосходство по коэффициенту Жаккара \textbf{во всём диапазоне} рассмотренных дальностей.
-			\item Предельная дальность детекции --- $62,36$~м против $28,24$~м у визуального алгоритма (${\approx}{+}120$~\%).
-		\end{itemize}
-	\end{minipage}
-	\begin{minipage}{0.59\linewidth}
-		\includegraphics[width=\linewidth]{images/true3ddet_dist_plot}
-	\end{minipage}
-\end{frame}
-
-%%% --- Глава 2: проекция семантической сегментации ---------------------------
-
-\begin{frame}[noframenumbering]{Задача проекции сегментации проезжей части на изображении на плоскость движения БТС}
-	\begin{minipage}{0.5\linewidth}
-		\footnotesize
-		\textbf{Имея:}
-		\begin{itemize}
-			\item семантическую сегментацию проезжей части на изображении с камеры БТС $S: \left[0\dots H-1\right]\times\left[0\dots W-1\right] \rightarrow \{0,1\}$,
-			\item внутреннюю и внешнюю калибровки камеры,
-			\item облако точек, полученного с лидаров БТС $P: \{p_i, \dots, p_N\}, p_i\in\mathbb{R}^3 $,
-		\end{itemize}
-		\textbf{необходимо оценить} проекцию проезжей части на плоскость движения БТС
-	\end{minipage}
-	\begin{minipage}{0.49\linewidth}
-		\includegraphics[width=\linewidth]{projection_segmentation_task}
-	\end{minipage}
-\end{frame}
-
-\begin{frame}[noframenumbering]{Важность учёта слепых зон при планировании движения}
-	\footnotesize
-	Игнорирование слепых зон БТС при планировании маршрута может приводить к поздней реакции на выходящие из них препятствия, а в худшем случае --- к ДТП.
-
-	\centering
-	\begin{minipage}[b][][b]{0.49\linewidth}\centering
-		\includegraphics[width=\linewidth]{images/occlusion_a}
-	\end{minipage}
-	\begin{minipage}[b][][b]{0.49\linewidth}\centering
-		\includegraphics[width=\linewidth]{images/occlusion_b}
-	\end{minipage}
-\end{frame}
-
-\begin{frame}[noframenumbering]\frametitle{Алгоритм проекции сегментации проезжей части: интерполяция $z(x,y)$}
-	\footnotesize
-	\begin{itemize}
-		\item Альтернативный способ вычисления $z(x,y)$ --- разбиение точек земли входного облака триангуляцией Делоне с последующей линейной интерполяцией $z$ внутри полученных треугольников:
-		$$z=\dfrac{z_1S_1 + z_2S_2 + z_3S_3}{S_1+S_2+S_3}$$
-	\end{itemize}
-
-	\centering
-	\begin{minipage}{0.54\linewidth}
-		\includegraphics[width=\linewidth]{images/whydelaunay}
-	\end{minipage}
-	\begin{minipage}{0.45\linewidth}
-		\includegraphics[width=0.9\linewidth]{images/z_interpolation}
-	\end{minipage}
-\end{frame}
-
-\begin{frame}[noframenumbering]\frametitle{Модификация алгоритма для обнаружения препятствий на проезжей части}
-	\begin{minipage}{0.56\linewidth}
-		\footnotesize
-		\begin{itemize}
-			\item Предложенный алгоритм можно модифицировать для обнаружения низких объектов, если сделать предположение, что <<вырезы>> в полученной проекции --- тени таких объектов.
-		\end{itemize}
-	\end{minipage}
-	\begin{minipage}{0.43\linewidth}
-		\includegraphics[width=\textwidth]{images/true3dsegm_demo}
-	\end{minipage}
-\end{frame}
-
-\begin{frame}[noframenumbering]\frametitle{Ускорение оценки $z(x,y)$ с использованием CUDA Streams}
-	\footnotesize
-	\begin{minipage}{0.48\linewidth}
-		\begin{itemize}
-			\item Модифицированный алгоритм выполняет одновременную регрессию на двух тестовых наборах точек с использованием механизма CUDA Streams и лучше использует доступные ресурсы графического вычислителя.
-			\item Время работы изменившегося этапа снизилось с $1,5$~мс до $0,97$~мс ($-35$~\%).
-		\end{itemize}
-	\end{minipage}
-	\hfill
-	\begin{minipage}{0.5\linewidth}
-		\centering
-		\includegraphics[width=\linewidth]{images/splitting_with_streams}
-	\end{minipage}
-\end{frame}
-
-%%% --- Глава 3 ---------------------------------------------------------------
-
-\begin{frame}[noframenumbering]{Постановка задачи построения карты проходимости пространства}
-	\begin{minipage}{0.6\linewidth}
-		\footnotesize
-		\textbf{Имея:}
-		\begin{itemize}
-			\item известную траекторию движения БТС $\textbf{x}_{1:i}, i \in \mathbb{N}, \textbf{x}_i = \langle x_i, y_i, \theta_i \rangle$, где $(x_i, y_i)$ -- координаты БТС, $\theta_i$ -- угол его поворота в глобальной системе координат $O$ в момент времени $t_i$,
-			\item измерения, полученные от бортовых датчиков БТС: $\textbf{z}_{1:S,1:k}, S \in \mathbb{N}, k\in\mathbb{N}$ в моменты времени $(t_{s,1}\dots t_{s,k}), s \in \left[1,S\right]$, где $S$ -- число сенсоров,
-			\item известные положения датчиков относительно БТС,
-		\end{itemize}
-		\textbf{необходимо оценить} карту проходимости пространства, ориентированную параллельно осям глобальной системы координат $O$, элементам $m_i$ которой сопоставляется вероятность нахождения препятствий в описываемом ими пространстве.
-	\end{minipage}
-	\begin{minipage}{0.39\linewidth}
-		\includegraphics[width=\linewidth]{images/map_coords}
-	\end{minipage}
-\end{frame}
-
-\begin{frame}[noframenumbering]\frametitle{Метод картографирования с обратной моделью наблюдений}
-
-	Элементы карты  $m_i$ хранят значения:
-	$$l_i = l(m_i|\textbf{x}_{1:i}, \textbf{z}_{1:S,1:k}) = \ln\left(\dfrac{p(m_i|\textbf{x}_{1:i}, \textbf{z}_{1:S,1:k})}{1 - p(m_i|\textbf{x}_{1:i}, \textbf{z}_{1:S,1:k})}\right),$$
-	где $p(m_i|\textbf{x}_{1:i}, \textbf{z}_{1:S,1:k})$ -- вероятность нахождения препятствия в пространстве, описываемом $m_i$.
-
-	При таком формате хранимого, получая следующее измерение $\textbf{z}_{s, j}$, значение $m_i$ обновляется по формуле:
-	$$l_{i+1} = l_{i} + \underbrace{l(m_i|\textbf{x}_{i+1}, \textbf{z}_{s, j}) - l(m_i)}_{l_+},$$
-	где $l(m_i|\textbf{x}_{i+1}, \textbf{z}_{s, j})$ -- \textbf{обратная модель наблюдений}, $l(m_i)$ -- априорное значение $m_i$.
-
-	Значение вероятности восстанавливается по формуле:
-	$$p(m_i|\textbf{x}_{1:i}, \textbf{z}_{1:S,1:k}) = \dfrac{\exp{l_i}}{1+\exp{l_i}}$$
-\end{frame}
-
-\begin{frame}[noframenumbering]\frametitle{Затухание карты проходимости пространства}
-	\begin{minipage}{0.65\linewidth}
-		\footnotesize
-		\begin{itemize}
-			\item В оригинальном алгоритме картографирования с обратной моделью наблюдения делалось предположение о статичности окружающей сцены.
-			\item Наличие динамических объектов в сцене может приводить к появлению на карте <<шлейфов>>, которые могут приводить к неэффективным, небезопасным маршрутам БТС или к отказу от дальнейшего движения.
-			\item Для исправления такого поведения вводится экспоненциальное затухание значений $m_i$:
-			$$l_i = l_{i-1}\exp(-a(t_{i+1} - t_{i})), a > 0$$
-		\end{itemize}
-	\end{minipage}
-	\begin{minipage}{0.34\linewidth}
-		\centering
-		\includegraphics[width=\linewidth]{static_omf_tail}
-
-		\includegraphics[width=\linewidth]{nonstatic_omf_tail}
-	\end{minipage}
-\end{frame}
-
-\begin{frame}[noframenumbering]\frametitle{Формирование очереди фрагментов}
-	\footnotesize
-	Горизонтальные отрезки обозначают время формирования фрагмента каждым источником: начало отрезка соответствует времени регистрации данных $t_{s,k}$, конец --- моменту добавления фрагмента в очередь.
-
-	\centering
-	\includegraphics[width=0.9\linewidth]{images/PatchOrder.png}
-\end{frame}
-
-\begin{frame}[noframenumbering]\frametitle{Учёт поля зрения, занимаемого препятствием}
-	\footnotesize
-	\begin{minipage}{0.48\linewidth}
-		Класс <<ObstaclesMPP>> может (при $p(FN) \neq 0,5$) заполнить поле зрения, занимаемое входными полигонами, значениями $l_-$. Это повышает качество карты, если наблюдаемые препятствия не могут заслонять друг друга.
-	\end{minipage}
-	\hfill
-	\begin{minipage}{0.5\linewidth}
-		\centering
-		\includegraphics[width=\linewidth]{images/occupied_fov.png}
-	\end{minipage}
-\end{frame}
-
-\begin{frame}[noframenumbering]{Функциональные возможности программного комплекса}
-	\footnotesize
-	\begin{enumerate}
-		\item многопоточное обновление карты проходимости пространства на основе различных данных:
-		\begin{enumerate}
-			\item облака точек, принадлежащих препятствиям;
-			\item показаний сонара;
-			\item комплексирования двумерных детекций на RGB-изображении с камеры и облака точек с лидара, принадлежащих препятствиям;
-			\item комплексирования семантической сегментации проезжей части на RGB-изображении с камеры и облака точек с лидара, принадлежащих земле;
-			\item трёхмерных детекций препятствий;
-		\end{enumerate}
-		\item расширение поддерживаемых источников данных путём самостоятельной генерации пользователем фрагментов карты проходимости пространства;
-		\item публикация генерируемой карты проходимости пространства в виде ROS-сообщений (Robot Operating System);
-		\item опциональное удаление из карты информации об областях, занимаемых динамическими препятствиями;
-		\item отключение и подключение отдельных источников информации по ходу выполнения программы.
-	\end{enumerate}
-\end{frame}
-
-%%% --- Глава 4 ---------------------------------------------------------------
-
-\begin{frame}[noframenumbering]\frametitle{Расширенная карта проходимости пространства}
-	\footnotesize
-	\begin{itemize}
-		\item Сдвиг --- вычислительно дорогая операция для базовой реализации: $O(N)$ операций, где $N$ --- количество элементов карты.
-		\item Для снижения вычислительной сложности \textbf{предложено} увеличить размер массива, хранящего карту, до $\widehat{N} > N$.
-		\item В общем случае сдвиг требует только модификации координат положения отображаемого участка карты ($O(1)$ операций).
-		\item Сдвиг массива требуется только при достижении картой границы массива ($O(\widehat{N})$ операций).
-		\item Амортизационная вычислительная сложность операции $O(1)$.
-	\end{itemize}
-
-	\centering
-	\includegraphics[width=0.95\linewidth]{images/PrefetchedOMF}
-\end{frame}
-
-\begin{frame}[noframenumbering]\frametitle{Карта проходимости с разделяемыми блокировками}
-	\footnotesize
-	\begin{itemize}
-		\item Основным препятствием для одновременного добавления на карту нескольких фрагментов является необходимость хранить все элементы карты приведёнными к единому моменту времени.
-		\item Чтобы обойти это препятствие, \textbf{предложено} изменить формат элемента карты, добавив к хранимому значению $l_i$ время $t_i$, которое описывает элемент.
-		\item Все операции записи/чтения элемента выполняются атомарно. При добавлении фрагмента значение обновляется через сравнение с обменом (Compare and Swap, CAS).
-		\item Таким образом, добавление фрагмента может быть выполнено одновременно с другими операциями добавления, если они не приводят к сдвигу массива (сдвиг остаётся блокирующей операцией).
-	\end{itemize}
-
-	\centering
-	\includegraphics[width=0.55\linewidth]{atomic_cell}
-\end{frame}
-
-\begin{frame}[noframenumbering]\frametitle{Карта проходимости с обновлением без блокировок}
-	\footnotesize
-	\begin{itemize}
-		\item Для полного избавления от блокировок \textbf{предложено} разделить массив на два независимых участка.
-		\item Участки описывают смежные области пространства.
-		\item При приближении к выходу за границы пространства, хранимого в памяти, элементы участка, на котором нет видимой части карты, сбрасываются и начинают описывать область, куда движется видимая часть карты.
-	\end{itemize}
-
-	\centering
-	\includegraphics[width=0.95\linewidth]{images/FullyLockFreeOMFShift}
-\end{frame}
-
-\begin{frame}[noframenumbering]{Вычислительная сложность операций над картой}
-	\footnotesize
-	\begin{table}
-		\footnotesize
-		\centering
-		\begin{tabular}{|p{0.27\textwidth}|p{0.13\textwidth}|p{0.3\textwidth}|p{0.13\textwidth}|}
-			\hline
-			\textbf{Реализация} & \textbf{Сдвиг} & \textbf{Добавление фрагмента} & \textbf{Получение карты} \\
-			\hline
-			Базовая & $\Theta(N)$ & $O(N + \min(N_P,N))$ & $\Theta(N)$ \\
-			\hline
-			Расширенная карта & $\Theta(1)$\newline аморт. & $O(\min(N_P,N))$;\newline $O(\widehat{N} + \min(N_P,N))$ при затухании карты & $O(N)$ \\
-			\hline
-			С разделяемыми блокировками & $\Theta(1)$\newline аморт. & $O(\min(N_P,N))$,\newline допускает одновременное выполнение & $O(N)$ \\
-			\hline
-			С полным обновлением без блокировок & $\Theta(1)$ & $O(\min(N_P,N))$,\newline допускает одновременное выполнение & $O(N)$ \\
-			\hline
-		\end{tabular}
-		\caption{\fontsize{6}{7}\selectfont Для операций, допускающих одновременное выполнение несколькими потоками, сложность указана для одного вызова}
-	\end{table}
-\end{frame}
-
-\begin{frame}[noframenumbering]\frametitle{Экспериментальное исследование. Сдвиг}
-	\footnotesize
-	\begin{itemize}
-		\item Базовая реализация имеет линейную сложность, остальные --- постоянную.
-		\item Лучшую производительность показывает карта без блокировок, худшую --- базовая карта (для достаточно больших карт).
-	\end{itemize}
-	\centering
-	\includegraphics[width=0.95\linewidth]{images/_MoveMap_it4.png}
-\end{frame}
-
-\begin{frame}[noframenumbering]\frametitle{Экспериментальное исследование. Добавление фрагментов}
-	\footnotesize
-	\begin{itemize}
-		\item Базовая и расширенная реализации имеют линейную сложность, остальные --- постоянную (при фиксированном размере добавляемого фрагмента).
-		\item Лучшую производительность показывает карта с разделяемыми блокировками, худшую --- расширенная карта.
-	\end{itemize}
-	\centering
-	\begin{minipage}{0.49\linewidth}
-		\centering
-		\includegraphics[width=\linewidth]{images/ParallelPutPatch_1_it4}
-		\includegraphics[width=\linewidth]{images/ParallelPutPatch_9_it4}
-	\end{minipage}
-	\begin{minipage}{0.49\linewidth}
-		\centering
-		\includegraphics[width=\linewidth]{images/ParallelPutPatch_5_it4}
-		\includegraphics[width=\linewidth]{images/ParallelPutPatch_13_it4}
-	\end{minipage}
-\end{frame}
-
-\begin{frame}[noframenumbering]\frametitle{Экспериментальное исследование. Получение карты}
-	\footnotesize
-	\begin{itemize}
-		\item Все реализации имеют линейную сложность.
-		\item Лучшую производительность показывает базовая реализация: реализациям с частичным или полным отказом от блокировок необходимо атомарно считывать значения клеток и приводить их к общему моменту времени.
-	\end{itemize}
-	\centering
-	\includegraphics[width=0.95\linewidth]{images/_GetMap_it4.png}
-\end{frame}
-
-\begin{frame}[noframenumbering]{Расширение совокупности модификаций на двумерный сценарий}
-	\footnotesize
-	\textbf{Предложено} расширение на двумерный сценарий модификации, показавшей наилучшую производительность для стандартного цикла публикации: для движения в плоскости требуется $9$ массивов атомарных пар <<логарифм шансов --- время>>.
-
-	\centering
-	\includegraphics[width=0.55\linewidth]{images/Lockfree2D}
-\end{frame}
-
-\begin{frame}[noframenumbering]{Построенные карты проходимости пространства}
-	\centering
-	\includegraphics[height=0.82\textheight]{images/table_with_maps_new}
-\end{frame}
+% \begin{frame}[noframenumbering]\frametitle{Модели окружающего пространства}
+% 	\footnotesize
+% 	В работе исследуются \textbf{двумерные модели} --- модели, проецирующие объекты, окружающие БТС, на плоскость его движения. Как правило, этой информации достаточно для корректного планирования движения БТС.
+
+% 	Среди существующих двумерных моделей можно выделить три категории:
+% 	\includegraphics[width=\linewidth]{Presentation/images/models}
+% \end{frame}
+
+% \begin{frame}[noframenumbering]\frametitle{Классификации алгоритмов комплексирования данных}
+% 	\footnotesize
+% 	\textbf{По стадии обработки данных:}
+% 	\begin{itemize}
+% 		\item раннее --- объединяются необработанные данные с датчиков;
+% 		\item промежуточное --- объединяются извлечённые из данных признаки;
+% 		\item позднее --- целевая задача решается для каждого датчика отдельно, гипотезы объединяются.
+% 	\end{itemize}
+
+% 	\textbf{По используемому математическому аппарату:}
+% 	\begin{itemize}
+% 		\item вероятностные модели (байесовский вывод, теория Демпстера--Шафера);
+% 		\item метод наименьших квадратов (фильтр Калмана, эллипсоиды неопределённости);
+% 		\item интеллектуальное комплексирование (нечёткая логика, нейросетевые и генетические алгоритмы).
+% 	\end{itemize}
+
+% 	\textbf{По характеру взаимодействия данных:} конкурирующее, дополняющее, кооперативное.
+% \end{frame}
+
+% %%% --- Монокулярный алгоритм L-Shape (промежуточный результат главы 2) -------
+
+% \begin{frame}[noframenumbering]{Задача проекции визуальных детекций на плоскость движения БТС}
+% 	\begin{minipage}{0.6\linewidth}
+% 	 \fontsize{7}{8}\selectfont
+% 	\textbf{Имея:}
+% 	\begin{itemize}
+% 		\item детекции окружающих транспортных средств (ТС), полученного с камеры БТС в виде обрамляющих рамок с границами параллельными границам изображения: $\{d_0, \dots d_n\}, d_i = \left(u_{min_i}, v_{min_i}, u_{max_i}, v_{max_i}\right) \in \left(\left[0,\dots H-1\right]\times\left[0,\dots, W-1\right]\right)^2$, где $W$, $H$ -- ширина и высота изображения в пикс.,
+% 		\item семантическую сегментацию проезжей части для этого же изображения: $S: \left[0\dots H-1\right]\times\left[0\dots W-1\right] \rightarrow \{0,1\}$,
+% 		\item внутреннюю и внешнюю калибровки камеры,
+% 	\end{itemize}
+% 	\textbf{необходимо оценить} положение окружающих ТС в виде ориентированных ограничивающих рамок на плоскости $OXY$: $\{b_0,\dots, b_n\}, b_i=\left(x_{c,i}, y_{c,i}, \theta_i, w_i, h_i\right)\in\mathbb{R}^2 \times \left[-\pi, \pi\right) \times \mathbb{R}^2$, где $x_{c,i}, y_{c,i}$ -- положение центра рамки на плоскости $OXY$, $\theta_i$ -- угол поворота рамки, $w_i, h_i$ -- ширина и длина рамки.
+
+% 	Для решения задачи делаются следующие предположения:
+% 	\begin{itemize}
+% 		\item все ТС находятся на проезжей части;
+% 		\item проезжая часть лежит в плоскости $OXY$.
+% 	\end{itemize}
+% 	\end{minipage}
+% 	\begin{minipage}{0.39\linewidth}
+% 		\includegraphics[width=\linewidth]{projection_task}
+% 	\end{minipage}
+% \end{frame}
+
+% \begin{frame}[noframenumbering]{Алгоритм на основе модели L-Shape. Этап 1: проекция}
+%     \begin{minipage}{0.5\linewidth}
+%     	\footnotesize
+%     	\begin{enumerate}
+%     		\item Берём $N$ равномерно распределённых точек на нижней границе ограничивающей рамки.
+%     		\item Каждая точка сдвигается к верху изображения пиксель за пикселем, пока не выйдет за пределы проезжей части.
+%     		\item Строится выпуклая оболочка полученных точек, которая затем проецируется (центральная проекция) на $OXY$: $\{p_0, \dots p_L\}, p_i=(x_i, y_i)$.
+%     	\end{enumerate}
+%     \end{minipage}
+%     \begin{minipage}{0.49\linewidth}
+% 	\centering
+% 	\includegraphics[width=\linewidth]{images/l-shape.png}
+% 	\end{minipage}
+% \end{frame}
+
+% \begin{frame}[noframenumbering]{Алгоритм на основе модели L-Shape. Этап 2: вписывание в рамку}
+% 	\footnotesize
+% 	\textbf{Дополнительные предположения:} на изображении видны не более двух смежных сторон ТС; смежные стороны ТС ортогональны.
+
+% 	Оцениваются параметры двух ортогональных прямых $l: y = kx + d_1$ и $l': x = -ky+d_2$, минимизирующие среднеквадратичное отклонение вписываемых точек:
+
+% 	$$\operatorname*{argmin}_{a}\left(Xa - y \right)^2 \Rightarrow a^* = \left(X^TX\right)^{-1}X^Ty,\quad \text{ESS} = a^{*T}X^TXa - 2 a^{*T}X^Ty - y^Ty$$
+
+% 	\begin{itemize}
+% 		\item Перебираются все точки разделения $m \in \{1,\dots,N-1\}$ множества вписываемых точек между $l$ и $l'$;
+% 		\item в качестве решения выбирается $a^*$ с наименьшей ESS;
+% 		\item \textbf{предложена реализация} с вычислительной сложностью $\Theta(N)$ за счёт инкрементального пересчёта $X^TX$ и $X^Ty$.
+% 	\end{itemize}
+% \end{frame}
+
+% \begin{frame}[allowframebreaks, noframenumbering]
+% 	\frametitle{Вписывание в рамку: вывод оптимальных параметров}
+% 	\small
+% 	Согласно сделанным предположениям, существует неизвестная заранее точка разделения $m$ вписываемых точек между прямыми $l$ и $l'$:
+% 	\begin{align*}
+% 		\exists m \in \{1,\dots,N - 1\}\hookrightarrow& \forall i \in \{1,\dots,m\}, p_i = (x_i, y_i) \in l;\\
+% 		&\forall i \in \{m+1,\dots,N\},p_i = (x_i, y_i) \in l'
+% 	\end{align*}
+
+% 	Для некоторого фиксированного $m$, задача минимизации выглядит следующим образом:
+
+% 	\begin{equation*}
+% 		\operatorname*{argmin}_{k, d_1,d_2}\left(\begin{pmatrix}
+% 			x_1 & 1 & 0 \\
+% 			x_2 & 1 & 0 \\
+% 			\vdots & \vdots  & \vdots  \\
+% 			x_{m} & 1 & 0 \\
+% 			-y_{m + 1} & 0 & 1 \\
+% 			\vdots & \vdots  & \vdots  \\
+% 			-y_{N} & 0 & 1 \\
+% 		\end{pmatrix}
+% 		\begin{pmatrix}
+% 			k \\
+% 			d_1\\
+% 			d_2 \\
+% 		\end{pmatrix} - \begin{pmatrix}
+% 			y_1 \\
+% 			y_2\\
+% 			\vdots \\
+% 			y_{m} \\
+% 			x_{m + 1} \\
+% 			\vdots \\
+% 			x_{N} \\
+% 		\end{pmatrix}\right)^2
+% 	\end{equation*}
+
+% 	Введя дополнительные обозначения, мы можем переписать это выражение следующим образом:
+
+% 	\begin{equation*}
+% 		\operatorname*{argmin}_{a}\left(\begin{pmatrix}
+% 			\widehat{x} & 1 & 0 \\
+% 			-\widehat{y} & 0 & 1 \\
+% 		\end{pmatrix}
+% 		a - \begin{pmatrix}
+% 			\widetilde{y} \\
+% 			\widetilde{x} \\
+% 		\end{pmatrix}\right)^2
+% 	\end{equation*}
+
+% 	И далее:
+
+% 	\begin{equation*}
+% 		\operatorname*{argmin}_{a}\left(Xa - y \right)^2
+% 	\end{equation*}
+
+% 	Решением данной задачи минимизации является:
+
+% 	\begin{align}
+% 		a^* &= \left(X^TX\right)^{-1}X^Ty \label{eq:optimal_lsh_sol}\\
+% 		\text{ESS} &= a^{*T}X^TXa - 2 a^{*T}X^Ty - y^Ty \label{eq:optimal_lsh_sol_mse}
+% 	\end{align}
+
+% 	Входящие в решение величины выражаются через семь сумм координат вписываемых точек, каждая из которых пересчитывается за фиксированное число операций при переходе от $m$ к $m+1$, что и даёт реализацию перебора со сложностью $\Theta(N)$.
+% \end{frame}
+
+% \begin{frame}[noframenumbering]
+% 	\frametitle{Результаты монокулярного алгоритма L-Shape}
+% 		\begin{table}
+% 			\footnotesize
+% 			\centering
+% 			\begin{tabular}{|p{0.16\textwidth}|p{0.09\textwidth}|p{0.09\textwidth}|p{0.09\textwidth}|p{0.09\textwidth}|p{0.1\textwidth}|p{0.09\textwidth}|}
+% 				\hline
+% 				\textbf{Характе\-ристика} & \textbf{Мин. площадь} & \textbf{Rotating PCA} & \textbf{Diagonal PCA} & \textbf{Longest Diagonal} & \textbf{Rotated Triangle} & \textbf{L-Shape}\\
+% 				\hline
+% 				Среднее & $0,294$ & $0,328$ & $0,321$ & $0,323$ & $0,301$ & \boldmath$0,337$ \\
+% 				\hline
+% 				\tiny СКО & $0,146$ & $0,144$ & $0,149$ & $0,156$ & $0,141$ & $0,141$ \\
+% 				\hline
+% 				Минимум & $0,059$  & $0,075$ & \boldmath$0,078$ & $0,074$ & $0,059$ & \boldmath$0,078$\\
+% 				\hline
+% 				$25$~\% & $0,198$ & $0,219$ & $0,202$ &$0,199$ & $0,208$ & \boldmath$0,230$ \\
+% 				\hline
+% 				$50$~\% & $0,257$ & $0,316$ & $0,316$ & $0,287$ & $0,264$ & \boldmath$0,328$ \\
+% 				\hline
+% 				$75$~\% & $0,383$ & $0,448$ & $0,445$ & $0,442$ & $0,425$ & \boldmath$0,451$ \\
+% 				\hline
+% 				Максимум & $0,649$ & $0,607$ & $0,622$ & $0,651$ & $0,579$ & \boldmath$0,713$ \\
+% 				\hline
+% 			\end{tabular}
+% 			\caption{\fontsize{6}{7}\selectfont Статистики полученных коэффициентов Жаккара для сравниваемых алгоритмов. Наилучшие значения выделены полужирным}
+% 		\end{table}
+
+% 	\vspace{-0.7em}
+% 	\footnotesize
+% 	\begin{itemize}
+% 		\item Предложенный алгоритм показывает наибольший средний коэффициент Жаккара: $0,337$ против $0,328$ у ближайшего из известных геометрических алгоритмов (прирост $2,7$~\%).
+% 		\item Превосходство сохраняется \textbf{во всём диапазоне} рассмотренных дальностей до препятствия.
+% 		\item Качество всех алгоритмов начинает снижаться для ТС, расположенных далее $10$~метров.
+% 	\end{itemize}
+% \end{frame}
+
+% \begin{frame}[noframenumbering]\frametitle{Экспериментальное исследование L-Shape: зависимость от дальности}
+% 	\begin{minipage}{0.4\linewidth}
+% 		\footnotesize
+% 		\begin{itemize}
+% 			\item \textbf{Показано}, что предлагаемый алгоритм превосходит аналоги: ближайший алгоритм имеет средний коэффициент Жаккара на $2,7$~\% ниже.
+% 			\item \textbf{Показано}, что качество всех алгоритмов начинает снижаться при оценке положения ТС, расположенных далее $10$~метров.
+% 		\end{itemize}
+% 	\end{minipage}
+% 	\begin{minipage}{0.59\linewidth}
+% 		\includegraphics[width=\linewidth]{images/l-shape_metrics}
+% 	\end{minipage}
+% \end{frame}
+
+% %%% --- Глава 2: комплексирование визуальных и лидарных данных ----------------
+
+% \begin{frame}[noframenumbering]{Задача проекции визуальных детекций на основе комплексирования данных камеры и лидаров}
+% \begin{minipage}{0.5\linewidth}
+% 	\fontsize{7}{8}\selectfont
+% 	\textbf{Имея:}
+% 	\begin{itemize}
+% 		\item детекции окружающих транспортных средств ТС с бортовой камеры,  $\{d_0, \dots d_n\}, d_i = \left(u_{min_i}, v_{min_i}, u_{max_i}, v_{max_i}\right) \in \left(\left[0,\dots H-1\right]\times\left[0,\dots, W-1\right]\right)^2$, где $W$, $H$ -- ширина и высота изображения в пикс.,
+% 		\item внутреннюю и внешнюю калибровки камеры,
+% 		\item \textbf{облако точек, полученного с лидаров БТС} $P: \{p_i, \dots, p_N\}, p_i\in\mathbb{R}^3 $
+% 	\end{itemize}
+% 	\textbf{необходимо оценить} положение окружающих ТС в виде ориентированных ограничивающих рамок на плоскости $OXY$: $\{b_0,\dots, b_n\}, b_i=\left(x_{c,i}, y_{c,i}, \theta_i, w_i, h_i\right)\in\mathbb{R}^2 \times \left[-\pi, \pi\right) \times \mathbb{R}^2$.
+
+% 	В рамках данной задачи \textbf{делается предположение}, что координата $z$ точек земли в лидарном облаке является реализацией некоторого гауссовского процесса.
+% \end{minipage}
+% \begin{minipage}{0.49\linewidth}
+% 	\includegraphics[width=\linewidth]{projection_with_lidars_task}
+% \end{minipage}
+% \end{frame}
+
+% \begin{frame}[noframenumbering]{Ограничение: предположение о плоскости проезжей части}
+% 	\footnotesize
+% 	\begin{minipage}{0.55\linewidth}
+% 		\begin{itemize}
+% 			\item Предположение нарушается как из-за рельефа местности, так и в силу требований к конструкции дорожного покрытия: согласно п.~5.33 СП~34.13330.2021 покрытие имеет двускатный поперечный профиль на прямых участках и односкатный на виражах.
+% 			\item Дополнительный источник погрешности --- отклонение фактической внешней калибровки от измеренной (загрузка БТС, работа подвески, смещение датчиков).
+% 			\item Ошибка проецирования \textbf{растёт с удалением} от камеры.
+% 		\end{itemize}
+% 	\end{minipage}
+% 	\begin{minipage}{0.43\linewidth}
+% 		\centering
+% 		\includegraphics[width=\linewidth]{images/road_profile.jpg}
+% 	\end{minipage}
+% \end{frame}
+
+% \begin{frame}[noframenumbering]\frametitle{Выбор ядра регрессии гауссовского процесса}
+% 	\footnotesize
+% 	\begin{minipage}{0.48\linewidth}
+% 		Ядро Матерна ($\nu=3/2$) лучше справляется с аппроксимацией в точках разрыва функции; такие разрывы часто присутствуют в реальных сценах вокруг БТС, например в местах соединения проезжей части и тротуаров.
+% 		$$k(\mathbf{x}, \mathbf{x}') = \sigma_f^2 \left(1 + \frac{\sqrt{3} d}{l}\right) \exp\left(-\frac{\sqrt{3} d}{l}\right)$$
+% 		$$\widehat{z} = K_* K^{-1} \mathbf{z}, \quad \mathrm{Var}[z_*] = K_{**} - K_* K^{-1} K_*^\top$$
+% 	\end{minipage}
+% 	\hfill
+% 	\begin{minipage}{0.5\linewidth}
+% 		\centering
+% 		\includegraphics[width=\linewidth]{images/matern_justification}
+% 	\end{minipage}
+% \end{frame}
+
+% \begin{frame}[noframenumbering]\frametitle{Комплексирование камеры и лидаров: зависимость качества от дальности}
+% 	\begin{minipage}{0.4\linewidth}
+% 		\footnotesize
+% 		\begin{itemize}
+% 			\item Предложенный алгоритм сохраняет превосходство по коэффициенту Жаккара \textbf{во всём диапазоне} рассмотренных дальностей.
+% 			\item Предельная дальность детекции --- $62,36$~м против $28,24$~м у визуального алгоритма (${\approx}{+}120$~\%).
+% 		\end{itemize}
+% 	\end{minipage}
+% 	\begin{minipage}{0.59\linewidth}
+% 		\includegraphics[width=\linewidth]{images/true3ddet_dist_plot}
+% 	\end{minipage}
+% \end{frame}
+
+% %%% --- Глава 2: проекция семантической сегментации ---------------------------
+
+% \begin{frame}[noframenumbering]{Задача проекции сегментации проезжей части на изображении на плоскость движения БТС}
+% 	\begin{minipage}{0.5\linewidth}
+% 		\footnotesize
+% 		\textbf{Имея:}
+% 		\begin{itemize}
+% 			\item семантическую сегментацию проезжей части на изображении с камеры БТС $S: \left[0\dots H-1\right]\times\left[0\dots W-1\right] \rightarrow \{0,1\}$,
+% 			\item внутреннюю и внешнюю калибровки камеры,
+% 			\item облако точек, полученного с лидаров БТС $P: \{p_i, \dots, p_N\}, p_i\in\mathbb{R}^3 $,
+% 		\end{itemize}
+% 		\textbf{необходимо оценить} проекцию проезжей части на плоскость движения БТС
+% 	\end{minipage}
+% 	\begin{minipage}{0.49\linewidth}
+% 		\includegraphics[width=\linewidth]{projection_segmentation_task}
+% 	\end{minipage}
+% \end{frame}
+
+% \begin{frame}[noframenumbering]{Важность учёта слепых зон при планировании движения}
+% 	\footnotesize
+% 	Игнорирование слепых зон БТС при планировании маршрута может приводить к поздней реакции на выходящие из них препятствия, а в худшем случае --- к ДТП.
+
+% 	\centering
+% 	\begin{minipage}[b][][b]{0.49\linewidth}\centering
+% 		\includegraphics[width=\linewidth]{images/occlusion_a}
+% 	\end{minipage}
+% 	\begin{minipage}[b][][b]{0.49\linewidth}\centering
+% 		\includegraphics[width=\linewidth]{images/occlusion_b}
+% 	\end{minipage}
+% \end{frame}
+
+% \begin{frame}[noframenumbering]\frametitle{Алгоритм проекции сегментации проезжей части: интерполяция $z(x,y)$}
+% 	\footnotesize
+% 	\begin{itemize}
+% 		\item Альтернативный способ вычисления $z(x,y)$ --- разбиение точек земли входного облака триангуляцией Делоне с последующей линейной интерполяцией $z$ внутри полученных треугольников:
+% 		$$z=\dfrac{z_1S_1 + z_2S_2 + z_3S_3}{S_1+S_2+S_3}$$
+% 	\end{itemize}
+
+% 	\centering
+% 	\begin{minipage}{0.54\linewidth}
+% 		\includegraphics[width=\linewidth]{images/whydelaunay}
+% 	\end{minipage}
+% 	\begin{minipage}{0.45\linewidth}
+% 		\includegraphics[width=0.9\linewidth]{images/z_interpolation}
+% 	\end{minipage}
+% \end{frame}
+
+% \begin{frame}[noframenumbering]\frametitle{Модификация алгоритма для обнаружения препятствий на проезжей части}
+% 	\begin{minipage}{0.56\linewidth}
+% 		\footnotesize
+% 		\begin{itemize}
+% 			\item Предложенный алгоритм можно модифицировать для обнаружения низких объектов, если сделать предположение, что <<вырезы>> в полученной проекции --- тени таких объектов.
+% 		\end{itemize}
+% 	\end{minipage}
+% 	\begin{minipage}{0.43\linewidth}
+% 		\includegraphics[width=\textwidth]{images/true3dsegm_demo}
+% 	\end{minipage}
+% \end{frame}
+
+% \begin{frame}[noframenumbering]\frametitle{Ускорение оценки $z(x,y)$ с использованием CUDA Streams}
+% 	\footnotesize
+% 	\begin{minipage}{0.48\linewidth}
+% 		\begin{itemize}
+% 			\item Модифицированный алгоритм выполняет одновременную регрессию на двух тестовых наборах точек с использованием механизма CUDA Streams и лучше использует доступные ресурсы графического вычислителя.
+% 			\item Время работы изменившегося этапа снизилось с $1,5$~мс до $0,97$~мс ($-35$~\%).
+% 		\end{itemize}
+% 	\end{minipage}
+% 	\hfill
+% 	\begin{minipage}{0.5\linewidth}
+% 		\centering
+% 		\includegraphics[width=\linewidth]{images/splitting_with_streams}
+% 	\end{minipage}
+% \end{frame}
+
+% %%% --- Глава 3 ---------------------------------------------------------------
+
+% \begin{frame}[noframenumbering]{Постановка задачи построения карты проходимости пространства}
+% 	\begin{minipage}{0.6\linewidth}
+% 		\footnotesize
+% 		\textbf{Имея:}
+% 		\begin{itemize}
+% 			\item известную траекторию движения БТС $\textbf{x}_{1:i}, i \in \mathbb{N}, \textbf{x}_i = \langle x_i, y_i, \theta_i \rangle$, где $(x_i, y_i)$ -- координаты БТС, $\theta_i$ -- угол его поворота в глобальной системе координат $O$ в момент времени $t_i$,
+% 			\item измерения, полученные от бортовых датчиков БТС: $\textbf{z}_{1:S,1:k}, S \in \mathbb{N}, k\in\mathbb{N}$ в моменты времени $(t_{s,1}\dots t_{s,k}), s \in \left[1,S\right]$, где $S$ -- число сенсоров,
+% 			\item известные положения датчиков относительно БТС,
+% 		\end{itemize}
+% 		\textbf{необходимо оценить} карту проходимости пространства, ориентированную параллельно осям глобальной системы координат $O$, элементам $m_i$ которой сопоставляется вероятность нахождения препятствий в описываемом ими пространстве.
+% 	\end{minipage}
+% 	\begin{minipage}{0.39\linewidth}
+% 		\includegraphics[width=\linewidth]{images/map_coords}
+% 	\end{minipage}
+% \end{frame}
+
+% \begin{frame}[noframenumbering]\frametitle{Метод картографирования с обратной моделью наблюдений}
+
+% 	Элементы карты  $m_i$ хранят значения:
+% 	$$l_i = l(m_i|\textbf{x}_{1:i}, \textbf{z}_{1:S,1:k}) = \ln\left(\dfrac{p(m_i|\textbf{x}_{1:i}, \textbf{z}_{1:S,1:k})}{1 - p(m_i|\textbf{x}_{1:i}, \textbf{z}_{1:S,1:k})}\right),$$
+% 	где $p(m_i|\textbf{x}_{1:i}, \textbf{z}_{1:S,1:k})$ -- вероятность нахождения препятствия в пространстве, описываемом $m_i$.
+
+% 	При таком формате хранимого, получая следующее измерение $\textbf{z}_{s, j}$, значение $m_i$ обновляется по формуле:
+% 	$$l_{i+1} = l_{i} + \underbrace{l(m_i|\textbf{x}_{i+1}, \textbf{z}_{s, j}) - l(m_i)}_{l_+},$$
+% 	где $l(m_i|\textbf{x}_{i+1}, \textbf{z}_{s, j})$ -- \textbf{обратная модель наблюдений}, $l(m_i)$ -- априорное значение $m_i$.
+
+% 	Значение вероятности восстанавливается по формуле:
+% 	$$p(m_i|\textbf{x}_{1:i}, \textbf{z}_{1:S,1:k}) = \dfrac{\exp{l_i}}{1+\exp{l_i}}$$
+% \end{frame}
+
+% \begin{frame}[noframenumbering]\frametitle{Затухание карты проходимости пространства}
+% 	\begin{minipage}{0.65\linewidth}
+% 		\footnotesize
+% 		\begin{itemize}
+% 			\item В оригинальном алгоритме картографирования с обратной моделью наблюдения делалось предположение о статичности окружающей сцены.
+% 			\item Наличие динамических объектов в сцене может приводить к появлению на карте <<шлейфов>>, которые могут приводить к неэффективным, небезопасным маршрутам БТС или к отказу от дальнейшего движения.
+% 			\item Для исправления такого поведения вводится экспоненциальное затухание значений $m_i$:
+% 			$$l_i = l_{i-1}\exp(-a(t_{i+1} - t_{i})), a > 0$$
+% 		\end{itemize}
+% 	\end{minipage}
+% 	\begin{minipage}{0.34\linewidth}
+% 		\centering
+% 		\includegraphics[width=\linewidth]{static_omf_tail}
+
+% 		\includegraphics[width=\linewidth]{nonstatic_omf_tail}
+% 	\end{minipage}
+% \end{frame}
+
+% \begin{frame}[noframenumbering]\frametitle{Формирование очереди фрагментов}
+% 	\footnotesize
+% 	Горизонтальные отрезки обозначают время формирования фрагмента каждым источником: начало отрезка соответствует времени регистрации данных $t_{s,k}$, конец --- моменту добавления фрагмента в очередь.
+
+% 	\centering
+% 	\includegraphics[width=0.9\linewidth]{images/PatchOrder.png}
+% \end{frame}
+
+% \begin{frame}[noframenumbering]\frametitle{Учёт поля зрения, занимаемого препятствием}
+% 	\footnotesize
+% 	\begin{minipage}{0.48\linewidth}
+% 		Класс <<ObstaclesMPP>> может (при $p(FN) \neq 0,5$) заполнить поле зрения, занимаемое входными полигонами, значениями $l_-$. Это повышает качество карты, если наблюдаемые препятствия не могут заслонять друг друга.
+% 	\end{minipage}
+% 	\hfill
+% 	\begin{minipage}{0.5\linewidth}
+% 		\centering
+% 		\includegraphics[width=\linewidth]{images/occupied_fov.png}
+% 	\end{minipage}
+% \end{frame}
+
+% \begin{frame}[noframenumbering]{Функциональные возможности программного комплекса}
+% 	\footnotesize
+% 	\begin{enumerate}
+% 		\item многопоточное обновление карты проходимости пространства на основе различных данных:
+% 		\begin{enumerate}
+% 			\item облака точек, принадлежащих препятствиям;
+% 			\item показаний сонара;
+% 			\item комплексирования двумерных детекций на RGB-изображении с камеры и облака точек с лидара, принадлежащих препятствиям;
+% 			\item комплексирования семантической сегментации проезжей части на RGB-изображении с камеры и облака точек с лидара, принадлежащих земле;
+% 			\item трёхмерных детекций препятствий;
+% 		\end{enumerate}
+% 		\item расширение поддерживаемых источников данных путём самостоятельной генерации пользователем фрагментов карты проходимости пространства;
+% 		\item публикация генерируемой карты проходимости пространства в виде ROS-сообщений (Robot Operating System);
+% 		\item опциональное удаление из карты информации об областях, занимаемых динамическими препятствиями;
+% 		\item отключение и подключение отдельных источников информации по ходу выполнения программы.
+% 	\end{enumerate}
+% \end{frame}
+
+% %%% --- Глава 4 ---------------------------------------------------------------
+
+% \begin{frame}[noframenumbering]\frametitle{Расширенная карта проходимости пространства}
+% 	\footnotesize
+% 	\begin{itemize}
+% 		\item Сдвиг --- вычислительно дорогая операция для базовой реализации: $O(N)$ операций, где $N$ --- количество элементов карты.
+% 		\item Для снижения вычислительной сложности \textbf{предложено} увеличить размер массива, хранящего карту, до $\widehat{N} > N$.
+% 		\item В общем случае сдвиг требует только модификации координат положения отображаемого участка карты ($O(1)$ операций).
+% 		\item Сдвиг массива требуется только при достижении картой границы массива ($O(\widehat{N})$ операций).
+% 		\item Амортизационная вычислительная сложность операции $O(1)$.
+% 	\end{itemize}
+
+% 	\centering
+% 	\includegraphics[width=0.95\linewidth]{images/PrefetchedOMF}
+% \end{frame}
+
+% \begin{frame}[noframenumbering]\frametitle{Карта проходимости с разделяемыми блокировками}
+% 	\footnotesize
+% 	\begin{itemize}
+% 		\item Основным препятствием для одновременного добавления на карту нескольких фрагментов является необходимость хранить все элементы карты приведёнными к единому моменту времени.
+% 		\item Чтобы обойти это препятствие, \textbf{предложено} изменить формат элемента карты, добавив к хранимому значению $l_i$ время $t_i$, которое описывает элемент.
+% 		\item Все операции записи/чтения элемента выполняются атомарно. При добавлении фрагмента значение обновляется через сравнение с обменом (Compare and Swap, CAS).
+% 		\item Таким образом, добавление фрагмента может быть выполнено одновременно с другими операциями добавления, если они не приводят к сдвигу массива (сдвиг остаётся блокирующей операцией).
+% 	\end{itemize}
+
+% 	\centering
+% 	\includegraphics[width=0.55\linewidth]{atomic_cell}
+% \end{frame}
+
+% \begin{frame}[noframenumbering]\frametitle{Карта проходимости с обновлением без блокировок}
+% 	\footnotesize
+% 	\begin{itemize}
+% 		\item Для полного избавления от блокировок \textbf{предложено} разделить массив на два независимых участка.
+% 		\item Участки описывают смежные области пространства.
+% 		\item При приближении к выходу за границы пространства, хранимого в памяти, элементы участка, на котором нет видимой части карты, сбрасываются и начинают описывать область, куда движется видимая часть карты.
+% 	\end{itemize}
+
+% 	\centering
+% 	\includegraphics[width=0.95\linewidth]{images/FullyLockFreeOMFShift}
+% \end{frame}
+
+% \begin{frame}[noframenumbering]{Вычислительная сложность операций над картой}
+% 	\footnotesize
+% 	\begin{table}
+% 		\footnotesize
+% 		\centering
+% 		\begin{tabular}{|p{0.27\textwidth}|p{0.13\textwidth}|p{0.3\textwidth}|p{0.13\textwidth}|}
+% 			\hline
+% 			\textbf{Реализация} & \textbf{Сдвиг} & \textbf{Добавление фрагмента} & \textbf{Получение карты} \\
+% 			\hline
+% 			Базовая & $\Theta(N)$ & $O(N + \min(N_P,N))$ & $\Theta(N)$ \\
+% 			\hline
+% 			Расширенная карта & $\Theta(1)$\newline аморт. & $O(\min(N_P,N))$;\newline $O(\widehat{N} + \min(N_P,N))$ при затухании карты & $O(N)$ \\
+% 			\hline
+% 			С разделяемыми блокировками & $\Theta(1)$\newline аморт. & $O(\min(N_P,N))$,\newline допускает одновременное выполнение & $O(N)$ \\
+% 			\hline
+% 			С полным обновлением без блокировок & $\Theta(1)$ & $O(\min(N_P,N))$,\newline допускает одновременное выполнение & $O(N)$ \\
+% 			\hline
+% 		\end{tabular}
+% 		\caption{\fontsize{6}{7}\selectfont Для операций, допускающих одновременное выполнение несколькими потоками, сложность указана для одного вызова}
+% 	\end{table}
+% \end{frame}
+
+% \begin{frame}[noframenumbering]\frametitle{Экспериментальное исследование. Сдвиг}
+% 	\footnotesize
+% 	\begin{itemize}
+% 		\item Базовая реализация имеет линейную сложность, остальные --- постоянную.
+% 		\item Лучшую производительность показывает карта без блокировок, худшую --- базовая карта (для достаточно больших карт).
+% 	\end{itemize}
+% 	\centering
+% 	\includegraphics[width=0.95\linewidth]{images/_MoveMap_it4.png}
+% \end{frame}
+
+% \begin{frame}[noframenumbering]\frametitle{Экспериментальное исследование. Добавление фрагментов}
+% 	\footnotesize
+% 	\begin{itemize}
+% 		\item Базовая и расширенная реализации имеют линейную сложность, остальные --- постоянную (при фиксированном размере добавляемого фрагмента).
+% 		\item Лучшую производительность показывает карта с разделяемыми блокировками, худшую --- расширенная карта.
+% 	\end{itemize}
+% 	\centering
+% 	\begin{minipage}{0.49\linewidth}
+% 		\centering
+% 		\includegraphics[width=\linewidth]{images/ParallelPutPatch_1_it4}
+% 		\includegraphics[width=\linewidth]{images/ParallelPutPatch_9_it4}
+% 	\end{minipage}
+% 	\begin{minipage}{0.49\linewidth}
+% 		\centering
+% 		\includegraphics[width=\linewidth]{images/ParallelPutPatch_5_it4}
+% 		\includegraphics[width=\linewidth]{images/ParallelPutPatch_13_it4}
+% 	\end{minipage}
+% \end{frame}
+
+% \begin{frame}[noframenumbering]\frametitle{Экспериментальное исследование. Получение карты}
+% 	\footnotesize
+% 	\begin{itemize}
+% 		\item Все реализации имеют линейную сложность.
+% 		\item Лучшую производительность показывает базовая реализация: реализациям с частичным или полным отказом от блокировок необходимо атомарно считывать значения клеток и приводить их к общему моменту времени.
+% 	\end{itemize}
+% 	\centering
+% 	\includegraphics[width=0.95\linewidth]{images/_GetMap_it4.png}
+% \end{frame}
+
+% \begin{frame}[noframenumbering]{Расширение совокупности модификаций на двумерный сценарий}
+% 	\footnotesize
+% 	\textbf{Предложено} расширение на двумерный сценарий модификации, показавшей наилучшую производительность для стандартного цикла публикации: для движения в плоскости требуется $9$ массивов атомарных пар <<логарифм шансов --- время>>.
+
+% 	\centering
+% 	\includegraphics[width=0.55\linewidth]{images/Lockfree2D}
+% \end{frame}
+
+% \begin{frame}[noframenumbering]{Построенные карты проходимости пространства}
+% 	\centering
+% 	\includegraphics[height=0.82\textheight]{images/table_with_maps_new}
+% \end{frame}
