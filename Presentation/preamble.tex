@@ -29,26 +29,27 @@
 }
 
 \begin{frame}{Модель окружающего пространства}
-	\footnotesize
-	Система восприятия строит \textbf{модель окружающего пространства} (\textit{World Map} на схеме). По этой модели БТС планирует безопасный маршрут.
-
-	\medskip
-	{\centering
-	\includegraphics[width=\linewidth]{Presentation/images/AV_Arch.png}
-	}
-
-	\medskip
-	При выборе модели учитывают степень детализации пространства, вычислительную сложность построения модели и объём занимаемой памяти.
-	
-	\footnotetext[1]{Thorn E., Kimmel S. C., Chaka M. \href{https://rosap.ntl.bts.gov/view/dot/38824}{\textit{A Framework for Automated Driving System Testable Cases and Scenarios}}. NHTSA, 2018. DOT~HS~812~623.}
+    \fontsize{9.5}{11.6}\selectfont\raggedright
+    Для решения задачи навигации БТС использует модель окружающего пространства. Модуль восприятия формирует её по результатам измерений бортовых датчиков.\par
+    \vspace{11pt}
+    \noindent\resizebox{\linewidth}{!}{\input{Presentation/images/ads_ru.tex}}\par
+    \vspace{11pt}
+    По этой модели планировщик определяет траекторию движения БТС с учётом расположения препятствий.\par
+    \vspace{10pt}
+    {\fontsize{7.3}{8.8}\selectfont\color{black!73}
+    Функциональная схема по
+    \href{https://protect.gost.ru/gost/details/e0f9a728-5c79-4a7b-8493-1586c442f8e2}{ГОСТ~Р ИСО~21448–2025},
+    \href{https://normadocs.ru/gost_r_iso_21448-2025}{п.~4.2.3, рис.~9}, с учётом специализации для задачи навигации.\par
+    См. также
+    \href{https://www.nhtsa.gov/sites/nhtsa.gov/files/documents/13882-automateddrivingsystems_092618_v1a_tag.pdf\#page=29}{E.~Thorn и др., DOT HS 812 623, 2018, рис.~3}.\par}
 \end{frame}
 \note{
-    Предмет работы --- построение модели окружающего пространства в составе системы восприятия.
+    В функциональной модели ГОСТ~Р ИСО~21448–2025 построение модели внешней среды относится к функции <<Восприятие>>. В рассматриваемой системе эту функцию выполняет модуль восприятия. Планировщик получает маршрут и по модели строит траекторию. Управление преобразует её в команды приводам.
 }
 
 \begin{frame}{Датчики БТС и комплексирование данных}
 	\footnotesize
-	Модель строится по измерениям бортовых датчиков. Каждый тип датчика обладает своими преимуществами и ограничениями\footnote{\fontsize{6}{7}\selectfont An overview of autonomous vehicles sensors and their vulnerability to weather conditions [Текст] / J. Vargas [и др.] // Sensors. --- 2021. --- Т.~21, №~16. --- С.~5397.}:
+	Модель строится по измерениям бортовых датчиков. Каждый тип датчика обладает своими преимуществами и ограничениями\footnote[1]{\fontsize{6}{7}\selectfont An overview of autonomous vehicles sensors and their vulnerability to weather conditions [Текст] / J. Vargas [и др.] // Sensors. --- 2021. --- Т.~21, №~16. --- С.~5397.}:
 
 	\begin{table}
 		\fontsize{7}{8.4}\selectfont
@@ -83,43 +84,101 @@
     Оба типа комплексирования --- конкурирующее и кооперативное --- используются в предлагаемых алгоритмах.
 }
 
-\begin{frame}{Цена роста числа источников данных}
-	\fontsize{6.8}{8}\selectfont
-	Каждый источник увеличивает задержку $\Delta t$ между регистрацией данных и их учётом в модели. На $\Delta t$ накладываются два независимых условия:
-	\begin{itemize}
-		\item \textbf{Условие 1 (непотеря данных):} измерения учтены до поступления следующих --- $\Delta t \le 1/f$; при $f = 10$~Гц даёт $100$~мс;
-		\item \textbf{Условие 2 (содержательность разрешения):} смещение подвижного объекта за $\Delta t$ не превышает размера элемента карты --- $\Delta t \le 1/\left(v_{obj}\,res\right)$; при $res = 10$~эл./м и $v_{obj} = 40$~км/ч даёт ${\approx}\,9$~мс.
-	\end{itemize}
-
-	\vspace{-0.3em}
-	Размер карты определяется требованием безопасной остановки:
-	\vspace{-0.3em}
-	$$v_{max} < \sqrt{2aR},\quad N = \left(2R\,res\right)^2 \Rightarrow N \propto v_{max}^4;\qquad S\,T(N) \le 1/f \Rightarrow \dfrac{S_{max}(v_2)}{S_{max}(v_1)} = \left(\dfrac{v_1}{v_2}\right)^{4}$$
-
-	\begin{table}
-		\vspace{-0.7em}
-		\centering
-		\resizebox{0.85\textwidth}{!}{%
-			\begin{tabular}{|l|c|c|c|c|}
-				\hline
-				\textbf{Рабочая скорость БТС $v_{max}$} & \textbf{20 км/ч} & \textbf{40 км/ч} & \textbf{60 км/ч} & \textbf{80 км/ч} \\ \hline
-				Расстояние до границы карты $R$, м & $7,7$ & $30,9$ & $69,4$ & $123,5$ \\
-				Размер карты $N$ (относительно 40 км/ч) & $\times 0,06$ & $\times 1$ & $\times 5,06$ & $\times 16$ \\
-				Число источников $S_{max}$ (относительно 40 км/ч) & $\times 16$ & $\times 1$ & $\times 0,20$ & $\times 0,06$ \\ \hline
-			\end{tabular}%
-		}
-	\end{table}
-
-	\vspace{-0.5em}
-	\begin{itemize}
-		\item При $40$~км/ч ($600\times600$ элементов, $T(N)\approx3$~мс, $f=10$~Гц) условие~1 допускает порядка трёх десятков источников, более строгое условие~2 --- лишь \textbf{около трёх}.
-		\item При $80$~км/ч даже условие~1 оставляет лишь \textbf{два} источника данных.
-	\end{itemize}
+\begin{frame}{Внедрение компонента системы восприятия}
+    \raggedright\fontsize{9.5}{11.8}\selectfont
+    В рамках исследования разработан компонент системы восприятия, объединяющий данные камер и лидаров при построении модели окружающего пространства. Компонент внедрён на действующем БТС компании «ЭвоКарго».\par
+    \vspace{14pt}
+    \noindent\begin{minipage}[t]{.506\linewidth}
+          \vspace{0pt}\includegraphics[width=\linewidth]{Presentation/images/evocargo.png}\par
+          \vspace{3pt}
+          {\fontsize{7.3}{9}\selectfont\color{black!73}
+          \href{https://evocargo.com/static/slides/11_Russian_Post.webp}{Беспилотный грузовик. Фото «ЭвоКарго»}\par}
+    \end{minipage}\hfill%
+    \begin{minipage}[t]{.455\linewidth}
+          \vspace{0pt}\raggedright\fontsize{8.4}{10.4}\selectfont
+          \setlength{\tabcolsep}{2.8pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr@{}}
+           \toprule
+           \textbf{Оборудование} & \textbf{Число}\\
+           \midrule
+           Камеры & 3\\[3pt]
+           Лидары & 3\\[3pt]
+           Бортовые вычислители & 2\\
+           \bottomrule
+          \end{tabular*}\par
+          \vspace{7pt}
+          Видеокарты бортовых вычислителей по характеристикам сопоставимы с~NVIDIA GeForce RTX~3050.\par
+    \end{minipage}\par
 \end{frame}
 \note{
-    Отсюда --- требование к возможности одновременного обновления модели несколькими источниками.
-    Условия 1 и 2 используются далее: положение 1 и положение 4 сопоставляются с условием 1, глава 4 --- с обоими условиями.
+    При разработке и внедрении компонента выявлены два ограничения. Точность проецирования данных камеры зависит от описания поверхности движения. Актуальность модели зависит от задержки, с которой в ней учитываются измерения бортовых датчиков.
 }
+% Диссертация, с. 11–12, приложение Г. Оснащение указано автором для
+% конкретной машины. Фото иллюстрирует тип БТС. RTX 3050 служит ориентиром.
+
+\begin{frame}{Погрешность проецирования на поверхность}
+    \fontsize{8.7}{10.3}\selectfont\raggedright
+    \begin{minipage}[c]{.464\linewidth}\raggedright
+        Положение точки на дороге определяется пересечением луча камеры с поверхностью движения. Если профиль дороги отклоняется от плоскости, проекция может сместиться.
+    \end{minipage}\hfill
+    \begin{minipage}[c]{.51\linewidth}
+        \centering
+        \resizebox{\linewidth}{!}{%
+        \begin{tikzpicture}[x=1pt,y=-1pt,inner sep=.5pt,outer sep=0pt,
+              every node/.style={font=\sffamily\fontsize{7.5}{8.7}\selectfont},
+              >={Stealth[length=2.9pt,width=3.1pt]}]
+              \draw[black!60,dashed,line width=.55pt] (0,49) -- (151,49);
+              \node[anchor=north west] at (0,50) {плоскость $z=0$};
+              \draw[black!75,line width=.75pt] (7,9) -- (85,34);
+              \draw[black!70,densely dotted,line width=.65pt] (85,34) -- (131.8,49);
+              \draw[structure.fg,line width=1.2pt] (0,49) .. controls (31,49) and (57,42) .. (85,34)
+                        .. controls (111,26.57) and (129,24) .. (151,24);
+              \node[anchor=south east,text=structure.fg] at (150,22.5) {профиль дороги};
+              \fill (7,9) circle (1.4pt);
+              \node[anchor=south west] at (8,8.5) {камера};
+              \draw[densely dotted] (85,34) -- (85,59);
+              \draw[black!60] (131.8,49) -- (131.8,59);
+              \draw[<->,line width=.6pt] (85,57) -- (131.8,57);
+              \node[anchor=north] at (108.4,59) {смещение проекции};
+              \fill[structure.fg] (85,34) circle (1.95pt);
+              \draw[fill=white,line width=.7pt] (131.8,49) circle (1.75pt);
+        \end{tikzpicture}}
+    \end{minipage}
+
+    \par\vspace{5pt}
+    {\fontsize{8.05}{9.45}\selectfont
+    \begin{tabular*}{\linewidth}{@{}p{.27\linewidth}@{\extracolsep{\fill}}p{.318\linewidth}p{.338\linewidth}@{}}
+        \toprule
+        \textbf{Подход} & \textbf{Преимущества} & \textbf{Недостатки}\\
+        \midrule
+        \raggedright Аппроксимация плоскостями~[1,~2] &
+        \raggedright При известной плоскости пересечение с лучом вычисляется аналитически &
+        \raggedright Отклонение профиля от плоскости приводит к погрешности проекции\tabularnewline
+        \midrule
+        \raggedright Нейросетевая оценка высоты поверхности~[3,~4] &
+        \raggedright Восстановление рельефа без разбиения на плоские участки &
+        \raggedright В работах~[3,~4] для обучения нужны эталонные высоты\tabularnewline
+        \bottomrule
+    \end{tabular*}\par}
+    \vspace{4pt}
+    {\fontsize{8.25}{9.9}\selectfont
+    В работе [5] при проецировании разметки изображения учтён рельеф. Авторы не исследовали влияние выбора поверхности на погрешность оценки стоимости пути.\par}
+    \vspace{4pt}
+    {\fontsize{7.15}{8.55}\selectfont\color{black!80}
+    \href{https://doi.org/10.1109/83.650851}{[1] Bertozzi, Broggi. GOLD, 1998.}\hfill
+    \href{https://doi.org/10.1109/LRA.2021.3093009}{[2] Lim и др. Patchwork, 2021.}\par
+    \href{https://doi.org/10.1109/IROS45743.2020.9340979}{[3] Paigwar и др. GndNet, 2020.}\hfill
+    \href{https://doi.org/10.1109/TITS.2024.3431671}{[4] Zhao и др. RoadBEV, 2024.}\par
+    \href{https://doi.org/10.1007/978-3-319-67361-5_22}{[5] Maturana и др. Real-Time Semantic Mapping for Autonomous Off-Road Navigation, 2018.}\par}
+\end{frame}
+\note{
+    На подъёме луч встречает дорогу ближе, чем предсказывает плоская модель. Поэтому граница проезжей части смещается. Разметка изображения здесь означает выделенную на нём область проезжей части.
+    Для сравнения путей планировщик оценивает стоимость каждого пути. Она зависит от того, какие участки доступны для движения.
+    Матурана и соавторы уже учитывали рельеф, оценивали качество сегментации и проводили натурные испытания. В нашем эксперименте мы сравниваем две поверхности по ошибке оценки стоимости пути при одной маске и одном правиле комплексирования.
+}
+% [1–4] иллюстрируют два подхода. Прямого сравнения их скорости или
+% точности на общей выборке нет. Описание источников в Presentation/sources.bib.
+
+\input{Presentation/07_sensors}
 
 \begin{frame}{Цель и задачи исследования}
 	\footnotesize
@@ -141,5 +200,6 @@
     \defposlist{0}
 \end{frame}
 \note{
-    Проговариваются вслух положения, выносимые на защиту
+    Фрагмент карты содержит обновление части клеток. Логарифм шансов события равен логарифму отношения вероятности этого события к вероятности противоположного.
+    Третье положение описывает параллельные операции над картой. Четвёртое относится к архитектуре программного комплекса с последовательным сведением фрагментов.
 }

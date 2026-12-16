@@ -1,0 +1,108 @@
+% В левой части приведено общее число датчиков в примерах из доклада Harshbarger и др.
+% Справа учтены только камеры и лидары. Число над столбцом равно их сумме.
+% Для Aptiv указан год запуска сервиса Lyft, для остальных систем год анонса.
+% Трифокальная камера Aptiv учтена как один модуль. Вторая камера распознаёт сигналы светофора.
+% Слева показаны четыре примера из публикации. Они не задают норм оснащения.
+% Абсолютные значения двух диаграмм относятся к разным наборам датчиков.
+% Из числа датчиков нельзя вывести длительность обработки.
+%
+% Aptiv. BMW 540i (2018). Камеры 2, лидары 9.
+% https://www.digitaltrends.com/cars/lyft-and-aptivs-self-driving-car-program-has-come-a-long-way-but-not-far-enough/
+% https://motional.com/news/motional-and-lyft-resume-self-driving-service-las-vegas
+% Kodiak. Тягач, поколение 4 (2021). Камеры 7, лидары 3.
+% https://www.uncrewed-systems.com/autonomous-trucks-could-solve-many-of-the-growing-problems-in-the-us-logistics-industry/
+% https://www.freightwaves.com/news/kodiak-hauling-autonomous-loads-for-ceva-from-texas-to-oklahoma-city
+% Kodiak. Тягач, поколение 6 (2024). Камеры 12, лидары 4.
+% https://www.prnewswire.com/news-releases/kodiak-unveils-industry-first-semi-truck-designed-for-scaled-driverless-deployment-302029917.html
+% https://kodiak.ai/news/kodiak-delivers-customer-owned-autonomous-robotrucks-to-atlas
+% Pony.ai. PonyAlpha X, Lexus RX (2020). Камеры 7, лидары 4.
+% https://www.mdpi.com/2504-4990/8/7/199
+% https://autonews.gasgoo.com/articles/icv/70030703
+% Pony.ai. Toyota Sienna, поколение 6 (2022). Камеры 11, лидары 7.
+% https://www.sec.gov/Archives/edgar/data/1969302/000141057825000895/pony-20241231x20f.htm
+% https://autonews.gasgoo.com/articles/icv/70030703
+% Pony.ai. Роботакси, поколение 7 (2025). Камеры 14, лидары 9.
+% https://ir.pony.ai/static-files/2ff77218-7f74-4b4d-9ddd-b010714b39f7#page=94
+% https://ir.pony.ai/news-releases/news-release-details/pony-ai-inc-kicks-fully-driverless-commercial-services-gen-7
+% Baidu. Apollo Moon, ARCFOX (2021). Камеры 13, лидары 2.
+% https://www.eetimes.com/robotaxi-software-platforms-on-the-move/
+% https://sw.wuhan.gov.cn/xwdt/mtbd/202208/t20220809_2020300.shtml
+% Baidu. Apollo RT6 (2022). Камеры 12, лидары 8.
+% https://www.prnewswire.com/news-releases/baidu-unveils-next-gen-autonomous-vehicle-ready-to-provide-driverless-robotaxi-half-of-taxi-fares-301590644.html
+% https://ir.baidu.com/baidu-general-business
+\begingroup
+  \newcommand{\chekanovSensorColumn}[4]{%
+    \pgfmathtruncatemacro{\ntot}{#2+#3}%
+    \fill[camcol] (#1-8,0) rectangle (#1+8,{#2*\heightunit});
+    \fill[lidcol] (#1-8,{#2*\heightunit}) rectangle (#1+8,{\ntot*\heightunit});
+    \node[part] at (#1,{.5*#2*\heightunit}) {#2};
+    \node[part] at (#1,{(#2+.5*#3)*\heightunit}) {#3};
+    \node[total] at (#1,{\ntot*\heightunit+6.5}) {\ntot};
+    \node[yearlbl] at (#1,-7) {#4};
+  }
+\begin{frame}{Число датчиков и задержка обновления модели}
+    \raggedright\fontsize{9.15}{11}\selectfont
+    Задержка~--- время от регистрации измерения до его учёта в модели.\par
+    \vspace{5pt}
+    \noindent\resizebox{\linewidth}{!}{%
+    \begin{tikzpicture}[x=1pt,y=1pt,inner sep=0pt,outer sep=0pt,
+          every node/.style={font=\sffamily\fontsize{8.5}{10}\selectfont},
+          heading/.style={font=\sffamily\bfseries\fontsize{9.5}{11}\selectfont},
+          total/.style={font=\sffamily\bfseries\fontsize{9.5}{10.5}\selectfont},
+          yearlbl/.style={font=\sffamily\fontsize{8}{9.5}\selectfont},
+          brand/.style={font=\sffamily\bfseries\fontsize{8.5}{10}\selectfont},
+          part/.style={font=\sffamily\fontsize{7.7}{9}\selectfont,text=white}]
+          \definecolor{levelcol}{HTML}{586887}
+          \definecolor{camcol}{HTML}{3737AE}
+          \definecolor{lidcol}{HTML}{007770}
+          \definecolor{rulecol}{HTML}{B9C1CA}
+          \path[use as bounding box] (0,-23) rectangle (307,136);
+          \node[heading] at (49,130) {Всего датчиков [1]};
+          \node at (49,117.5) {Примеры комплектаций};
+          \node[heading] at (208,130) {Камеры и лидары коммерческих БТС};
+          \fill[camcol] (162,114.5) rectangle (168,120.5);
+          \node[anchor=west] at (171,117.5) {Камеры};
+          \fill[lidcol] (213,114.5) rectangle (219,120.5);
+          \node[anchor=west] at (222,117.5) {Лидары};
+          \draw[rulecol,line width=.4pt] (104,-24) -- (104,135);
+          \foreach \edge in {134,185,259}{
+            \draw[rulecol,line width=.3pt] (\edge,-23) -- (\edge,0);
+          }
+          \def\heightunit{4.1}
+          \foreach \pos/\lev/\amount in {10/L1/7,35/L2/9,60/L3/18,85/{L4/L5}/23}{
+            \fill[levelcol] (\pos-8,0) rectangle (\pos+8,{\amount*\heightunit});
+            \node[total] at (\pos,{\amount*\heightunit+6.5}) {\amount};
+            \node at (\pos,-7) {\lev};
+          }
+          \draw[black!55,line width=.42pt] (0,0) -- (98,0);
+          \node[anchor=base] at (49,-22) {Уровень автоматизации};
+
+          \chekanovSensorColumn{120}{2}{9}{\href{https://www.digitaltrends.com/cars/lyft-and-aptivs-self-driving-car-program-has-come-a-long-way-but-not-far-enough/}{2018}}
+          \chekanovSensorColumn{148}{7}{3}{\href{https://www.uncrewed-systems.com/autonomous-trucks-could-solve-many-of-the-growing-problems-in-the-us-logistics-industry/}{2021}}
+          \chekanovSensorColumn{171}{12}{4}{\href{https://www.prnewswire.com/news-releases/kodiak-unveils-industry-first-semi-truck-designed-for-scaled-driverless-deployment-302029917.html}{2024}}
+          \chekanovSensorColumn{199}{7}{4}{\href{https://www.mdpi.com/2504-4990/8/7/199}{2020}}
+          \chekanovSensorColumn{222}{11}{7}{\href{https://www.sec.gov/Archives/edgar/data/1969302/000141057825000895/pony-20241231x20f.htm}{2022}}
+          \chekanovSensorColumn{245}{14}{9}{\href{https://ir.pony.ai/static-files/2ff77218-7f74-4b4d-9ddd-b010714b39f7\#page=94}{2025}}
+          \chekanovSensorColumn{273}{13}{2}{\href{https://www.eetimes.com/robotaxi-software-platforms-on-the-move/}{2021}}
+          \chekanovSensorColumn{296}{12}{8}{\href{https://www.prnewswire.com/news-releases/baidu-unveils-next-gen-autonomous-vehicle-ready-to-provide-driverless-robotaxi-half-of-taxi-fares-301590644.html}{2022}}
+          \draw[black!55,line width=.42pt] (110,0) -- (130,0);
+          \node[brand,anchor=base] at (120,-22) {\href{https://motional.com/news/motional-and-lyft-resume-self-driving-service-las-vegas}{Aptiv}};
+          \draw[black!55,line width=.42pt] (138,0) -- (181,0);
+          \node[brand,anchor=base] at (159.5,-22) {\href{https://kodiak.ai/news/kodiak-delivers-customer-owned-autonomous-robotrucks-to-atlas}{Kodiak}};
+          \draw[black!55,line width=.42pt] (189,0) -- (255,0);
+          \node[brand,anchor=base] at (222,-22) {\href{https://pony.ai/about?device=mobile\&lang=en}{Pony.ai}};
+          \draw[black!55,line width=.42pt] (263,0) -- (306,0);
+          \node[brand,anchor=base] at (284.5,-22) {\href{https://ir.baidu.com/baidu-general-business}{Baidu}};
+    \end{tikzpicture}}\par
+    \vspace{5pt}
+    {\fontsize{9}{10.8}\selectfont
+    При последовательной обработке данных рост числа датчиков может увеличить время ожидания в~очереди.\par}
+    \vspace{5pt}
+    {\fontsize{7}{8.25}\selectfont\color{black!77}
+    \href{https://standards.ieee.org/wp-content/uploads/2023/10/19-advanced-multigigabit-automotive.pdf\#page=3}{[1] D.~Harshbarger и др. IEEE Ethernet \& IP @ Automotive Technology Day, 2023, слайд~3}.\par
+    Для Aptiv указан год запуска сервиса Lyft, для остальных БТС~--- год анонса.\par}
+\end{frame}
+\endgroup
+\note{
+    Второе ограничение связано с задержкой обновления модели. В приведённых примерах с повышением уровня автоматизации число датчиков возрастает с семи до двадцати трёх. В показанных поколениях БТС компаний Kodiak, Pony.ai и Baidu суммарное число камер и лидаров выросло. По одному числу датчиков задержку определить нельзя. Если измерения поступают одновременно, при последовательной обработке часть из них ожидает своей очереди. Для навигации важно своевременно и точно определять, какие участки доступны для движения БТС. В работе это свойство называется проходимостью.
+}

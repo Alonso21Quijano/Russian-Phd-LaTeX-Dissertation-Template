@@ -78,6 +78,7 @@
 
 % вывод на экран заметок к презентации
 \ifnumequal{\value{presnotes}}{0}{}{
+    \setbeamerfont{note title}{size=\footnotesize}
     \setbeameroption{show notes}
     \ifnumequal{\value{presnotes}}{2}{
         \setbeameroption{show notes on second screen=\presposition}

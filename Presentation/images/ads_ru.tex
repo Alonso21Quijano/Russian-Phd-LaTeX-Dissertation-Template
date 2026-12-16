@@ -1,0 +1,26 @@
+% Функциональная схема для задачи навигации. TikZ, библиотека arrows.meta.
+\begingroup%
+\definecolor{adsink}{HTML}{1E2638}%
+\definecolor{adsline}{HTML}{485779}%
+\begin{tikzpicture}[x=1pt,y=-1pt,inner sep=0pt,outer sep=0pt,
+  every node/.style={align=center,text=adsink,font=\sffamily\fontsize{8.8}{10.3}\selectfont},
+  flow/.style={-{Stealth[length=4pt,width=4pt]},draw=adsline,line width=.86pt},
+  stage/.style={font=\sffamily\bfseries\fontsize{9}{11}\selectfont}]
+  \node at (52,9) {Измерения\\бортовых датчиков};
+  \node at (166,9) {Маршрут и\\положение БТС};
+  \node at (266,9) {Скорость и\\курс БТС};
+  \foreach \x in {52,166,266} {\draw[flow] (\x,22) -- (\x,35);}
+  \foreach \xa/\xb/\xc/\proc/\res in
+    {0/104/52/{Восприятие}/{Модель окружающего\\пространства},
+     121/211/166/{Планирование}/{Траектория\\движения},
+     226/306/266/{Управление}/{Команды\\приводам}} {
+     \fill[adsline!8] (\xa,36) rectangle (\xb,56);
+     \draw[draw=adsline,line width=.64pt] (\xa,36) rectangle (\xb,92);
+     \draw[draw=adsline!68,line width=.45pt] (\xa,56) -- (\xb,56);
+     \node[stage] at (\xc,46) {\proc};
+     \node at (\xc,74) {\res};
+  }
+  \draw[flow] (104,74) -- (112,74) -- (112,46) -- (120,46);
+  \draw[flow] (211,74) -- (218.5,74) -- (218.5,46) -- (225,46);
+\end{tikzpicture}%
+\endgroup%
