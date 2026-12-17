@@ -1,0 +1,30 @@
+% Схема сопоставления кластеров и построения рамки по слайду 7 доклада ECMS 2026.
+\begin{tikzpicture}[x=1pt,y=1pt,inner sep=.5pt,outer sep=0pt,
+    every node/.style={font=\sffamily\fontsize{8}{9}\selectfont},
+    detection/.style={draw=structure.fg,line width=1.05pt},
+    cluster/.style={draw=violet!85!black,line width=.8pt,dash pattern=on 2.5pt off 1.5pt}]
+    \path[use as bounding box] (0,0) rectangle (156,61);
+    \node at (34,57) {На изображении};
+    \node at (123,57) {Вид сверху};
+    % Из 22 точек кластера две проецируются выше верхней стороны детекции.
+    \draw[detection] (2,4) rectangle (53,36);
+    \node[text=structure.fg] at (5,43) {$d_i$};
+    \draw[cluster] (12,9) rectangle (48,41);
+    \node[text=violet!85!black] at (28,46.5) {$d_{C_i}$};
+    \foreach \x/\y in {12/18,13/27,17/14,17/23,17/32,22/11,22/20,22/30,27/10,
+                       27/19,27/28,27/41,32/9,32/18,32/27,32/40,37/11,37/20,37/29,42/15,42/24,48/19}
+        \fill[violet!85!black] (\x,\y) circle (1.25pt);
+    \foreach \x/\y in {46/28,45/33,51/30,52/39,56/23,57/31,60/38,61/25,63/33,66/27}
+        \fill[black!45] (\x,\y) circle (1.25pt);
+    \draw[-{Stealth[length=4pt]},black!80,line width=.75pt] (70,24) -- (83,24);
+    \begin{scope}[shift={(123,25)},rotate=-26]
+        \draw[detection,fill=structure.fg!6] (-24,-11) rectangle (24,11);
+        \draw[black!85,line width=.75pt] (-34,-9.6) -- (34,-9.6) node[above,yshift=1pt] {$l_i$};
+        \node[text=structure.fg,above] at (0,13) {$b_i$};
+        \node[text=violet!85!black] at (0,1) {$C_i^-$};
+        % На виде сверху остаются 20 точек.
+        \foreach \x/\y in {-24/-10,-20/-9,-17/-10,-13/-9,-9/-10,-5/-11,-1/-9,3/-10,7/-9,10/-10,
+                           14/-9,17/-10,21/-9,23/-7,24/-4,23/-1,23/2,24/5,23/8,24/11}
+            \fill[violet!85!black] (\x,\y) circle (1.25pt);
+    \end{scope}
+\end{tikzpicture}

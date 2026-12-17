@@ -42,12 +42,12 @@
     \node[total] at (#1,{\ntot*\heightunit+6.5}) {\ntot};
     \node[yearlbl] at (#1,-7) {#4};
   }
-\begin{frame}{Число датчиков и задержка обновления модели}
-    \raggedright\fontsize{9.15}{11}\selectfont
-    Задержка~--- время от регистрации измерения до его учёта в модели.\par
+\begin{frame}{Рост количества датчиков требует разработки новых моделей и алгоритмов их построения}
+    \raggedright\fontsize{8}{9.6}\selectfont
+    \textbf{Проблема:} чем выше автономность БТС, тем больше датчиков требуется для построения модели необходимого качества. Для распространённых алгоритмов их построения в таких сценариях растёт задержка учёта новых измерений, что снижает безопасность движения или ограничивает условия эксплуатции. \par
     \vspace{3pt}
-    {\centering\resizebox{.9\linewidth}{!}{%
-    \begin{tikzpicture}[x=1pt,y=1pt,inner sep=0pt,outer sep=0pt,
+    {\centering\resizebox{.82\linewidth}{!}{%
+    \begin{tikzpicture}[x=1pt,y=.84pt,inner sep=0pt,outer sep=0pt,
           every node/.style={font=\sffamily\fontsize{8.5}{10}\selectfont},
           heading/.style={font=\sffamily\bfseries\fontsize{9.5}{11}\selectfont},
           total/.style={font=\sffamily\bfseries\fontsize{9.5}{10.5}\selectfont},
@@ -97,10 +97,8 @@
           \node[brand,anchor=base] at (284.5,-22) {\baiduService{Baidu}};
     \end{tikzpicture}}\par}
     \vspace{3pt}
-    {\fontsize{9}{10.8}\selectfont
-    При последовательной обработке данных рост числа датчиков может увеличить время ожидания в~очереди.\par}
     \presLinkSource{1}{https://standards.ieee.org/wp-content/uploads/2023/10/19-advanced-multigigabit-automotive.pdf}{Advanced Multigigabit Glass Optical Fiber Automotive Ethernet Link and Test Solutions [Презентация] / D.~Harshbarger, S.~Donthu, J.-Y.~Chang // IEEE Ethernet \& IP @ Automotive Technology Day. --- 2023.}
-    \presSource{2}{Комплектации БТС [Электронные ресурсы] / \aptivService{Aptiv} (\aptivBMW{Digital Trends}), \kodiakService{Kodiak} (\kodiakIV{Uncrewed Systems Technology}, \kodiakVI{PR Newswire}), \ponyService{Pony.ai} (\ponyAlpha{E.~Khatab [и~др.]}, отчёты за \ponySienna{2024} и \ponyVII{2025}~гг.), \baiduService{Baidu} (\baiduMoon{EE Times}, \baiduRT{PR Newswire}). Для Aptiv указан год запуска сервиса Lyft, для остальных БТС~--- год анонса.}
+    \presSource{2}{Комплектации БТС [Электронные ресурсы] / \aptivService{Aptiv} (\aptivBMW{Digital Trends}), \kodiakService{Kodiak} (\kodiakIV{Uncrewed Systems Technology}, \kodiakVI{PR Newswire}), \ponyService{Pony.ai} (\ponyAlpha{E.~Khatab [и~др.]}, отчёты за \ponySienna{2024} и \ponyVII{2025}~гг.), \baiduService{Baidu} (\baiduMoon{EE Times}, \baiduRT{PR Newswire}).}
 \end{frame}
 \note{
     \footnotesize

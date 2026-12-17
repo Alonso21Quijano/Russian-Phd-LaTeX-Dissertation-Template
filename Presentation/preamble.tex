@@ -30,13 +30,10 @@
 
 \begin{frame}{Модель окружающего пространства}
     \fontsize{9.5}{11.6}\selectfont\raggedright
-    Для решения задачи навигации БТС использует модель окружающего пространства. Модуль восприятия формирует её по результатам измерений бортовых датчиков.\par
+    Для решения задачи навигации БТС использует \textbf{модель окружающего пространства}. Модуль восприятия формирует её по результатам измерений бортовых датчиков.\par
     \vspace{11pt}
     \noindent\resizebox{\linewidth}{!}{\input{Presentation/images/ads_ru.tex}}\par
     \vspace{11pt}
-    По этой модели планировщик определяет траекторию движения БТС с учётом расположения препятствий.\par
-    \medskip
-    {\footnotesize Схема адаптирована для задачи навигации\textsuperscript{1,\,2}.\par}
     \presSource{1}{\href{https://protect.gost.ru/gost/details/e0f9a728-5c79-4a7b-8493-1586c442f8e2}{ГОСТ~Р ИСО~21448--2025.} \href{https://normadocs.ru/gost_r_iso_21448-2025}{Дорожные транспортные средства. Безопасность заданной функциональности [Текст] / Росстандарт. --- 2025.}}
     \presLinkSource{2}{https://www.nhtsa.gov/sites/nhtsa.gov/files/documents/13882-automateddrivingsystems_092618_v1a_tag.pdf}{A Framework for Automated Driving System Testable Cases and Scenarios [Текст] / E.~Thorn, S.~Kimmel, M.~Chaka // NHTSA. --- 2018. --- DOT HS 812 623.}
 \end{frame}
@@ -75,7 +72,7 @@
 	\end{table}
 
 	\vspace{-0.5em}
-	Ни один тип датчика по отдельности не даёт одновременно высокого разрешения и непосредственного измерения расстояния $\Rightarrow$ требуется \textbf{комплексирование данных}. %По характеру взаимодействия комплексируемых данных\footnote{\fontsize{6}{7}\selectfont Durrant-Whyte H.~F. Sensor models and multisensor integration // The International Journal of Robotics Research. --- 1988.} выделяют \textbf{конкурирующее} (источники оценивают одно и то же свойство), \textbf{дополняющее} (источники описывают разные свойства) и \textbf{кооперативное} (свойство недоступно ни одному источнику по отдельности).
+	\textbf{Комплексирование данных} разнородных датчиков позволяет частично компенсировать ограничения каждого из них за счёт различий в физических принципах измерения и статистических характеристиках погрешностей.
 \end{frame}
 \note{
     Наблюдается тренд на увеличение числа датчиков на БТС.
@@ -114,12 +111,12 @@
 % Диссертация, с. 11–12, приложение Г. Оснащение указано автором для
 % конкретной машины. Фото иллюстрирует тип БТС. RTX 3050 служит ориентиром.
 
-\begin{frame}{Погрешность проецирования на поверхность}
+\begin{frame}{Неоходимо спроецировать визуальные данные на плоскость движения БТС}
     \fontsize{8.3}{9.8}\selectfont\raggedright
-    \begin{minipage}[c]{.55\linewidth}\raggedright
-        Луч камеры пересекает поверхность дороги в искомой точке. Замена реального профиля плоскостью может сместить проекцию.
+    \begin{minipage}[c]{.625\linewidth}\raggedright
+        \textbf{Проблема:} неверный учёт рельефа поверхности движения снижает точность модели.
     \end{minipage}\hfill
-    \begin{minipage}[c]{.425\linewidth}
+    \begin{minipage}[c]{.35\linewidth}
         \centering
         \resizebox{\linewidth}{!}{%
         \begin{tikzpicture}[x=1pt,y=-1pt,inner sep=.5pt,outer sep=0pt,
@@ -144,28 +141,28 @@
     \end{minipage}
 
     \par\smallskip
-    {\fontsize{7.9}{9.2}\selectfont
-    \begin{tabular*}{\linewidth}{@{}p{.247\linewidth}@{\extracolsep{\fill}}p{.344\linewidth}p{.338\linewidth}@{}}
+    {\fontsize{7.5}{8.5}\selectfont
+    \setlength{\belowrulesep}{1.5pt}
+    \begin{tabular*}{\linewidth}{@{}p{.23\linewidth}@{\extracolsep{\fill}}p{.253\linewidth}p{.446\linewidth}@{}}
         \toprule
         \textbf{Подход} & \textbf{Преимущества} & \textbf{Недостатки}\\
         \midrule
-        \raggedright Аппроксимация плоскостями\textsuperscript{1,\,2} &
-        \raggedright Пересечение с лучом вычисляют аналитически &
-        \raggedright Неровности дороги могут сместить проекцию\tabularnewline
+        \raggedright Аппроксимация геометрическими примитивами\textsuperscript{1,\,2} &
+        \raggedright Низкая вычислительная сложность &
+        \raggedright Ограниченная применимость используемой аппроксимации\tabularnewline
         \midrule
-        \raggedright Нейросетевая оценка высоты\textsuperscript{3,\,4} &
-        \raggedright Без разбиения дороги на плоские участки &
-        \raggedright Для обучения этих моделей нужны эталонные высоты\tabularnewline
+        \raggedright Обучаемые подходы\textsuperscript{3,\,4} &
+        \raggedright Высокое качество создаваемой модели &
+        \raggedright Высокая вычислительная сложность, необходимость сбора и разметки данных для обучения\tabularnewline
         \bottomrule
     \end{tabular*}\par}
     \smallskip
-    Матурана и соавторы\footnotemark[5] учли рельеф при проецировании разметки, но не исследовали влияние выбора поверхности на ошибку оценки стоимости пути.\par
+    В данной работе предложены алгоритмы проецирования визуальных данных, не использующие геометрические примитивы и обучаемые методы.
     \setlength{\footnotesep}{4pt}
     \presLinkSource{1}{https://doi.org/10.1109/83.650851}{GOLD: A Parallel Real-Time Stereo Vision System for Generic Obstacle and Lane Detection [Текст] / M.~Bertozzi, A.~Broggi // IEEE Trans. Image Process. --- 1998. --- Т.~7, №~1. --- С.~62--81.}
     \presLinkSource{2}{https://doi.org/10.1109/LRA.2021.3093009}{Patchwork: Concentric Zone-Based Region-Wise Ground Segmentation With Ground Likelihood Estimation Using a 3D LiDAR Sensor [Текст] / H.~Lim [и~др.] // IEEE RA-L. --- 2021. --- Т.~6, №~4. --- С.~6458--6465.}
     \presLinkSource{3}{https://doi.org/10.1109/IROS45743.2020.9340979}{GndNet: Fast Ground Plane Estimation and Point Cloud Segmentation for Autonomous Vehicles [Текст] / A.~Paigwar [и~др.] // IEEE/RSJ IROS. --- 2020. --- С.~2150--2156.}
     \presLinkSource{4}{https://doi.org/10.1109/TITS.2024.3431671}{RoadBEV: Road Surface Reconstruction in Bird's Eye View [Текст] / T.~Zhao [и~др.] // IEEE Trans. Intell. Transp. Syst. --- 2024. --- Т.~25, №~11. --- С.~19088--19099.}
-    \presLinkSource{5}{https://doi.org/10.1007/978-3-319-67361-5_22}{Real-Time Semantic Mapping for Autonomous Off-Road Navigation [Текст] / D.~Maturana [и~др.] // Field and Service Robotics. --- Springer, 2018. --- Т.~5. --- С.~335--350.}
 \end{frame}
 \note{
     На подъёме луч встречает дорогу ближе, чем предсказывает плоская модель. Поэтому граница проезжей части смещается. Разметка изображения здесь означает выделенную на нём область проезжей части.
