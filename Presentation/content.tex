@@ -24,9 +24,10 @@
 }
 
 \begin{frame}{Карта проходимости пространства}
+    \newcommand{\elfesGridLink}{\href{https://doi.org/10.1109/2.30720}}
     \makebox[\linewidth][c]{\begin{minipage}{.92\paperwidth}
     \raggedright\fontsize{8.5}{10.2}\selectfont
-    В качестве  модели выбрана карта проходимости пространства. Карта представляет собой двумерный массив, элементы которого хранят логарифм шансов проходимости описываемой области.\par
+    В качестве модели выбрана \elfesGridLink{карта проходимости пространства\textsuperscript{1}}. Карта представляет собой двумерный массив, элементы которого хранят логарифм шансов проходимости описываемой области.\par
     \vspace{5pt}
     \fontsize{9}{10.8}\selectfont
     % Формулы (1.1) и (1.2) диссертации, с. 23.
@@ -42,8 +43,8 @@
     \end{minipage}\par
     \vspace{5pt}
     {\fontsize{8.3}{9.8}\selectfont
-        $m_i$ --- $i$-я клетка, $x_t$ --- положение БТС, $z_t$ --- измерение датчика,\par
-        $p(m_i\mid z_{1:t},\,x_{1:t})$~--- апостериорная вероятность занятости $m_i$, $l_{0,i}$~--- априорный логарифм шансов.\par}
+        $m_i$ --- $i$-я клетка, $x_t$ --- положение БТС, $l_{0,i}$~--- априорный логарифм шансов,\par
+        $z_t$ --- измерение датчика, $p(m_i\mid z_{1:t},\,x_{1:t})$~--- апостериорная вероятность занятости $m_i$.\par}
     \vspace{6pt}
     \noindent\begin{minipage}[c]{.66\linewidth}
           \raggedright\fontsize{8.6}{10.2}\selectfont
@@ -69,6 +70,7 @@
          \end{tikzpicture}}\par
     \end{minipage}
     \end{minipage}}
+    \presSource{1}{\fontsize{5}{6}\selectfont\elfesGridLink{Using Occupancy Grids for Mobile Robot Perception and Navigation / A.~Elfes // Computer. --- 1989. --- Т.~22, №~6. --- С.~46--57.}}
 \end{frame}
 \note{
     Вероятность занятости клетки $p(m_i\mid z_{1:t},x_{1:t})$ определяется по показаниям датчика $z_{1:t}$ и траектории БТС $x_{1:t}$. При априорной вероятности занятости $p(m_i)=0{,}5$ начальное значение $l_{0,i}$ равно нулю.
@@ -80,22 +82,29 @@
 %%% Глава 2. Алгоритмы проецирования визуальных данных
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\begin{frame}{Визуальные данные, проецируемые с помощью предложенных в работе алгоритмов}
-	В работе предложены алгоритмы проецирования следующих визуальных данных на плоскость движения \mbox{(карту проходимости пространства)}.\par
+\begin{frame}{Визуальные данные, используемые для построения модели}
+	Для построения модели в работе предложены алгоритмы проецирования на плоскость движения \mbox{(карту проходимости пространства)} следующих визуальных данных:\par
 
 	% Два верхних фрагмента рисунка показывают один кадр. Для маски
 	% восстанавливаем пропорции кадра и показываем ту же область, что и слева.
-	\bigskip
+	% Обозначения из алгоритмов 1 и 3 диссертации (с. 58 и 69).
+	\medskip
 	\begin{columns}[T,onlytextwidth]
 		\begin{column}{.487\linewidth}
 			\centering\small
 			\strut{\def\insertenumlabel{1}\usebeamertemplate{enumerate item}}~\textbf{Детекции ТС}\par\medskip
-			\includegraphics[viewport=115 1290 755 1730,clip,width=\linewidth,height=.6875\linewidth]{Presentation/images/projection_task.png}
+			\includegraphics[viewport=115 1290 755 1730,clip,width=\linewidth,height=.6875\linewidth]{Presentation/images/projection_task.png}\par\medskip
+			$\strut \{d_1,\ldots,d_n\},\quad d_i=(x,\,y,\,h,\,w)\in\mathbb{R}^4$\par\smallskip
+			\footnotesize $(x,\,y)$~--- координаты центра рамки,\\
+			$h$~--- её высота, $w$~--- ширина.
 		\end{column}
 		\begin{column}{.487\linewidth}
 			\centering\small
 			\strut{\def\insertenumlabel{2}\usebeamertemplate{enumerate item}}~\textbf{Сегментация проезжей части}\par\medskip
-			\includegraphics[viewport=1003 1287 1401 1727,clip,width=\linewidth,height=.6875\linewidth]{Presentation/images/projection_task.png}
+			\includegraphics[viewport=1003 1287 1401 1727,clip,width=\linewidth,height=.6875\linewidth]{Presentation/images/projection_task.png}\par\medskip
+			$\strut S_I \in \{0,1\}^{H\times W}$\par\smallskip
+			\footnotesize $H\times W$~--- размер изображения~$I$.\\
+			$S_I[u][v]=1$ для класса <<свободно>>.
 		\end{column}
 	\end{columns}
 \end{frame}
@@ -106,23 +115,24 @@
 
 \begin{frame}{\large Алгоритм оценки положения ТС по изображению с камеры}
 	% Формулы (2.1) и (2.2) из § 2.1.2. Строки [X | y] записаны по формуле (А.2).
+	% Свободные члены прямых обозначены c_1 и c_2, поскольку d_i обозначает детекцию.
 	\makebox[\linewidth][c]{%
-	\begin{minipage}[c]{.45\paperwidth}
+	\begin{minipage}[c]{.46\paperwidth}
 		\fontsize{7.1}{8.35}\selectfont
 		\IncMargin{1.8em}
 		\SetNlSkip{.45em}
 		\SetInd{.35em}{.65em}
 		\begin{algorithm}[H]
 			\LinesNumbered
-			\KwIn{Рамка $i$-го ТС на изображении $I$, маска проезжей части $S_I$, калибровка камеры.}
-			\KwOut{$b_i$ --- ориентированная рамка ТС на виде сверху.}
+			\KwIn{$d_i$~--- рамка $i$-го ТС на изображении~$I$, $S_I$~--- маска проезжей части, калибровка камеры.}
+			\KwOut{$b_i$ --- ориентированная рамка ТС на~виде сверху.}
 			Равномерно разместить $N$ точек на нижней стороне рамки\;
 			Сдвигать каждую точку вверх по одному пикселю до выхода из маски $S_I$ или достижения верхней стороны рамки\;
 			Спроецировать выпуклую оболочку полученных точек на плоскость $z_l=0$\;
 			Пронумеровать точки проекции $p_1,\ldots,p_{N_p}$ вдоль видимой границы ТС\;
 			\For{$m\leftarrow 1$ \KwTo $N_p-1$}{
-				Отнести $p_1,\ldots,p_m$ к $l\colon y=kx+d_1$\;
-				Отнести $p_{m+1},\ldots,p_{N_p}$ к $l'\colon x=-ky+d_2$\;
+				Отнести $p_1,\ldots,p_m$ к $l\colon y=kx+c_1$\;
+				Отнести $p_{m+1},\ldots,p_{N_p}$ к $l'\colon x=-ky+c_2$\;
 				$a^* \leftarrow (X^TX)^{-1}X^Ty$\;
 				$\mathrm{RSS} \leftarrow a^{*T}X^TXa^*-2a^{*T}X^Ty+y^Ty$\;
 			}
@@ -140,7 +150,7 @@
 		\textbf{Оценка параметров модели L-Shape}\par
 		\smallskip
 		\centering
-		$\displaystyle a=(k,\,d_1,\,d_2)^T,\qquad
+		$\displaystyle a=(k,\,c_1,\,c_2)^T,\qquad
 		a^*=\operatorname*{argmin}_{a}\,\lVert Xa-y\rVert^2$.\par
 		\smallskip
 		\raggedright
@@ -196,7 +206,7 @@
 	У Чена и соавторов высоту оценивают вдоль профиля в каждом секторе. В предложенном алгоритме регрессия задаёт поверхность сразу по двум координатам. Параметры $\alpha$ и $T$ задают пороги отбора точек для регрессии. Выборка $P_{\text{train}}$ состоит из нескольких сотен центров масс. При классификации исходного облака порог $z_{thr}(S(p_i))$ задаётся для сектора точки $p_i$ с учётом дальности до БТС.
 }
 
-\begin{frame}{Проецирование детекций с учётом рельефа}
+\begin{frame}{Алгоритм проецирования детекций с учётом рельефа}
 	\makebox[\linewidth][c]{%
 	\begin{minipage}[c]{.513\paperwidth}
 		\fontsize{7.2}{8.4}\selectfont
@@ -242,22 +252,24 @@
     После удаления точек земли остаются точки препятствий. Их группы проецируются на изображение, где детектор уже выделил транспортные средства. Венгерский алгоритм сопоставляет группы с детекциями. Затем точки за пределами сопоставленной рамки отбрасываются. По оставшимся точкам метод RANSAC определяет направление одной из сторон транспортного средства, что позволяет построить ориентированную рамку на виде сверху.
 }
 
-\begin{frame}{Данные для оценки положения ТС}
+\begin{frame}{Методология эксперимента по оценке\\качества предложенных алгоритмов}
 	\footnotesize
 	\begin{itemize}
+		\setlength{\itemsep}{2pt}
 		\item Набор включает 93~кадра из 12~последовательностей, записанных на четырёх площадках в разные сезоны и время суток.
-		\item Каждый кадр содержит RGB-изображение и облака точек двух 32-лучевых лидаров с ручной разметкой объектов.
-		\item Эталонные рамки получены проецированием размеченных параллелепипедов на вид сверху. Рамки сопоставлены венгерским алгоритмом.
+		\item Каждый кадр содержит RGB-изображение и облака точек лидаров с ручной разметкой объектов.
+		\item Эталонные рамки получены проецированием размеченных параллелепипедов на вид сверху.
+		\item Для построенных алгоритмом рамок вычисляется коэффициент Жаккара с эталонными данными.
 	\end{itemize}
 
 	\centering
-	\begin{minipage}[b]{0.55\linewidth}\centering
+	\begin{minipage}[b]{0.57\linewidth}\centering
 		\includegraphics[width=\linewidth]{images/scenes.png}\\
 		\fontsize{6}{7}\selectfont Площадки, на которых записаны данные.
 	\end{minipage}\hfill
-	\begin{minipage}[b]{0.42\linewidth}\centering
+	\begin{minipage}[b]{0.38\linewidth}\centering
 		\includegraphics[width=\linewidth]{images/true3ddet_demo}\\
-		\fontsize{6}{7}\selectfont Детекции на изображении и рамки на виде сверху.
+		\fontsize{6}{7}\selectfont Детекции ТС и рамки на виде сверху.
 	\end{minipage}
 \end{frame}
 \note{
@@ -271,7 +283,7 @@
     {\fontsize{7.6}{9.3}\selectfont
     \setlength{\tabcolsep}{1.2pt}
     \renewcommand{\arraystretch}{1.22}
-    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}m{.30\linewidth}lrrrrrrr@{}}
         \toprule
         Алгоритм & Данные & Среднее & $\sigma$ & Мин. & 25\,\% & 50\,\% & 75\,\% & Макс.\\
         \midrule
@@ -279,21 +291,20 @@
         Diagonal PCA     & Лидар & 0,399 & 0,222 & 0,007 & 0,209 & 0,399 & 0,566 & 0,871\\
         Longest Diagonal & Лидар & 0,335 & 0,188 & 0,004 & 0,187 & 0,331 & 0,457 & 0,734\\
         Rotated Triangle & Лидар & 0,339 & 0,215 & 0,009 & 0,175 & 0,330 & 0,439 & 0,915\\
-        L-Shape          & Камера & 0,337 & \textbf{0,141} & \textbf{0,078} & \textbf{0,230} & 0,328 & 0,451 & 0,713\\
         \midrule
-        Предложенный & Оба типа & \textbf{0,439} & 0,256 & 0,004 & 0,219 & \textbf{0,423} & \textbf{0,652} & \textbf{0,925}\\
+        Предложенный L-Shape \newline алгоритм          & Камера & 0,337 & \textbf{0,141} & \textbf{0,078} & \textbf{0,230} & 0,328 & 0,451 & 0,713\\
+        Предложенный алгоритм \newline проецирования с \newline учётом рельефа & Оба типа & \textbf{0,439} & 0,256 & 0,004 & 0,219 & \textbf{0,423} & \textbf{0,652} & \textbf{0,925}\\
         \bottomrule
     \end{tabular*}\par}
     \medskip
-    Предложенный алгоритм даёт наибольшее среднее значение при всех рассмотренных ограничениях дальности.
-    По минимуму и нижнему квартилю алгоритм уступает L-Shape. У удалённых или заслонённых объектов в кластере остаётся мало точек.
+    По минимуму и нижнему квартилю алгоритм, учитывающий рельеф уступает L-Shape. У удалённых или заслонённых объектов в кластере остаётся мало точек.
 \end{frame}
 \note{
     У предложенного алгоритма среднее значение равно 0,439. У лучшего из рассмотренных лидарных алгоритмов оно равно 0,399, у визуального L-Shape~--- 0,337. Сравнение относится к алгоритмам без обучаемого преобразования в вид сверху.
     Здесь Rotating PCA и три других метода получают лидарные кластеры. В первом опыте на плоской дороге Rotating PCA получал проекцию контура с камеры. Этим объясняется различие результатов у одноимённых методов.
 }
 
-\begin{frame}{Время оценки положения объектов}
+\begin{frame}{Замер времени работы алгоритма проецирования детекций с учётом рельефа}
     \raggedright\fontsize{9.2}{11.2}\selectfont
     Алгоритм реализован на C++ в виде узла ROS и интегрирован в систему управления БТС.\par
     \medskip
@@ -364,7 +375,7 @@
 	\end{picture}%
 	\endgroup}
 
-\begin{frame}{Оценка карты по стоимости кратчайших путей}
+\begin{frame}{Метрика для оценки качества карты проходимости пространства}
 	\footnotesize
 	\textbf{PFC-MSE} сравнивает эталонную ($GT$) и оцениваемую ($I$) карты по нормированным стоимостям кратчайших путей от БТС до каждой клетки. Чем меньше PFC-MSE, тем меньше ошибка оценки стоимости пути\footnotemark[1].
 	\presLinkSource{1}{https://convecs.inria.fr/doc/publications/Horel-Baruffa-Rummelhard-et-al-23.pdf}{A Navigation-Based Evaluation Metric for Probabilistic Occupancy Grids: Pathfinding Cost Mean Squared Error [Текст] / J.-B.~Horel [и~др.] // IEEE ITSC. --- 2023. --- С.~3148--3153.}
@@ -388,9 +399,7 @@
 		{\scriptsize а) Эталон} & {\scriptsize б) Препятствие перед БТС} & {\scriptsize в) Препятствие справа} \\
 		& \textbf{PFC-MSE $\approx$ 53,3} & \textbf{PFC-MSE $\approx$ 53,0}
 	\end{tabular*}\par}
-
-	\smallskip
-	До квадратов $10\times10$ по шесть шагов. В обоих случаях $\mathrm{MSE}\approx0{,}03$, $mJ\approx0{,}98$.
+	В обоих представленных случаях $\mathrm{MSE}\approx0{,}03$, $mJ\approx0{,}98$.
 \end{frame}
 \note{
     Вершины графа соответствуют клеткам. Стоимость шага зависит от расстояния между центрами и вероятности занятости конечной клетки. Алгоритм Дейкстры находит самые дешёвые пути от БТС. Для каждой клетки сравниваются нормированные стоимости этих путей на эталонной и построенной картах. Вес $w_c$ равен нулю, если обе карты считают клетку занятой с вероятностью один.
