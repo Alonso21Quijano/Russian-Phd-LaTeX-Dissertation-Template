@@ -81,11 +81,11 @@
     Оба типа комплексирования --- конкурирующее и кооперативное --- используются в предлагаемых алгоритмах.
 }
 
-\begin{frame}{Вычислительные ограничения при внедрении}
+\begin{frame}{Внедрение подсистемы в модуль восприятия}
     \makebox[\linewidth][c]{%
     \begin{minipage}{.93\paperwidth}
         \raggedright\fontsize{8.9}{10.6}\selectfont
-        Разработанный компонент комплексирования данных камер и лидаров внедрён в систему восприятия грузовика «ВАТС ЭВО 1.1» компании «ЭвоКарго».\par
+        Разработанные алгоритмы комплексирования данных камер и лидаров внедрены в систему восприятия грузовика «ВАТС ЭВО 1.1» компании «ЭвоКарго».\par
         \vspace{5pt}
         \begin{minipage}[t]{.36\linewidth}
             \vspace{0pt}\raggedright
@@ -95,14 +95,12 @@
             \textbf{Два бортовых вычислителя}\par
             \fontsize{7.9}{9.5}\selectfont
             В каждом по 32~ГБ ОЗУ.\par
-            \smallskip
-            \textbf{ЦПУ} Intel Core~i7-9700F\par
+            \medskip
+            \textbf{ЦПУ} Intel Core~i7-9700F\hfill 3,0~ГГц\par
             8~ядер, 8~потоков, кэш 12~МБ.\par
-            3,0~ГГц, Turbo Boost~--- 4,7~ГГц.\par
-            \smallskip
-            \textbf{ГПУ} GeForce RTX~3050\par
+            \medskip
+            \textbf{ГПУ} GeForce RTX~3050\hfill 1,55~ГГц\par
             8~ГБ видеопамяти GDDR6.\par
-            1,55~ГГц, Boost~--- 1,78~ГГц.\par
         \end{minipage}\hfill%
         \begin{minipage}[t]{.61\linewidth}
             \vspace{0pt}\raggedright\fontsize{8.6}{10.3}\selectfont
@@ -111,18 +109,19 @@
             {\fontsize{8}{9.6}\selectfont
             \setlength{\tabcolsep}{2pt}
             \renewcommand{\arraystretch}{1.08}
-            \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+            \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}m{.35\linewidth}rr@{}}
                 \toprule
                 \textbf{Источник} & \textbf{За 100~мс} & \textbf{Поток}\\
                 \midrule
-                3 камеры & 4,93~млн пикселей & 148~МБ/с\\
-                3 лидара & 92,5~тыс. точек & 21~МБ/с\\
+                3~камеры\newline видимого спектра & 4,93~млн пикселей & 148~МБ/с\\
+                \addlinespace[3pt]
+                3~лидара & 92,5~тыс. точек & 21~МБ/с\\
                 \midrule
                 \textbf{Всего} &  & \textbf{169~МБ/с}\\
                 \bottomrule
             \end{tabular*}\par}
             \vspace{7pt}
-            \textbf{Использование ресурсов одного ГПУ}\par
+            \textbf{Использование ресурсов ГПУ вычислителя, на~котором производится внедрение}\par
             \smallskip
             {\fontsize{8}{9.6}\selectfont
             На ГПУ работают 3D-детектор динамических объектов и сеть сегментации тумана в облаке точек лидара.\par}
@@ -170,7 +169,7 @@
 
 % Уменьшенный кегль для развёрнутых ссылок на этих двух слайдах.
 \begingroup
-\setbeamerfont{footnote}{size*={5pt}{6pt}}
+\setbeamerfont{footnote}{size*={4pt}{4.8pt}}
 \renewcommand{\presSource}[2]{\footnotetext[#1]{#2}}
 \begin{frame}{Проблема учёта рельефа при учёте визуальных данных}
     \fontsize{8.3}{9.8}\selectfont\raggedright
