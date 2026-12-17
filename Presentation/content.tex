@@ -119,21 +119,21 @@
 		\Return{$P_g, P_o$}\;
 	\end{algorithm}
 
-	\smallskip
 	\begin{minipage}[t]{0.49\linewidth}
 		\centering
-		\includegraphics[height=2.0cm]{images/splitting_demo_pc}\par
-		\scriptsize Земля выделена зелёным, препятствия~--- красным.
+		\includegraphics[height=1.52cm]{images/splitting_demo_pc}\par
+		\scriptsize Зелёный~--- земля, красный~--- препятствия.
 	\end{minipage}\hfill
 	\begin{minipage}[t]{0.49\linewidth}
 		\centering
-		\includegraphics[height=2.0cm]{images/splitting_demo_img}\par
+		\includegraphics[height=1.52cm]{images/splitting_demo_img}\par
 		\scriptsize Та же сцена с бортовой камеры.
 	\end{minipage}
 
     \smallskip
     \raggedright\fontsize{7.6}{9.2}\selectfont
-    В работе \href{https://doi.org/10.1007/s10846-013-9889-4}{Chen и др. (2014)} регрессия строится для одномерных профилей. Здесь высота $z(x,y)$ оценивается по двум координатам с ядром Матерна $\nu=3/2$.\par
+    Чен и соавторы\footnotemark[1] строят регрессию для одномерных профилей. Здесь высота $z(x,y)$ оценивается по двум координатам с ядром Матерна $\nu=3/2$.\par
+    \presLinkSource{1}{https://doi.org/10.1007/s10846-013-9889-4}{Gaussian-Process-Based Real-Time Ground Segmentation for Autonomous Land Vehicles [Текст] / T.~Chen [и~др.] // Journal of Intelligent \& Robotic Systems. --- 2014. --- Т.~76, №~3--4. --- С.~563--582.}
 \end{frame}
 \note{
 	У Чена и соавторов высоту оценивают вдоль профиля в каждом секторе. В предложенном алгоритме регрессия задаёт поверхность сразу по двум координатам. Параметры $\alpha$ и $T$ задают пороги отбора точек для регрессии. Выборка $P_{\text{train}}$ состоит из нескольких сотен центров масс. При классификации исходного облака порог $z_{thr}(S(p_i))$ задаётся для сектора точки $p_i$ с учётом дальности до БТС.
@@ -201,9 +201,9 @@
         Diagonal PCA     & Лидар & 0,399 & 0,222 & 0,007 & 0,209 & 0,399 & 0,566 & 0,871\\
         Longest Diagonal & Лидар & 0,335 & 0,188 & 0,004 & 0,187 & 0,331 & 0,457 & 0,734\\
         Rotated Triangle & Лидар & 0,339 & 0,215 & 0,009 & 0,175 & 0,330 & 0,439 & 0,915\\
-        L-Shape          & Камера & 0,337 & 0,141 & 0,078 & 0,230 & 0,328 & 0,451 & 0,713\\
+        L-Shape          & Камера & 0,337 & \textbf{0,141} & \textbf{0,078} & \textbf{0,230} & 0,328 & 0,451 & 0,713\\
         \midrule
-        Предложенный & Оба типа & \textbf{0,439} & 0,256 & 0,004 & 0,219 & 0,423 & 0,652 & 0,925\\
+        Предложенный & Оба типа & \textbf{0,439} & 0,256 & 0,004 & 0,219 & \textbf{0,423} & \textbf{0,652} & \textbf{0,925}\\
         \bottomrule
     \end{tabular*}\par}
     \medskip
@@ -224,24 +224,7 @@
     \medskip
     Измерения выполнены на стенде с процессором AMD Ryzen~5 5600X, 32~ГБ ОЗУ и видеокартой NVIDIA GeForce RTX~3070.\par
     \medskip
-    % Времена этапов из профиля на рис. 2.13 (images/True3DPerf.png).
-    \begin{tikzpicture}[x=1pt,y=-1pt,inner sep=0pt,outer sep=0pt,
-        every node/.style={anchor=west,font=\sffamily\fontsize{8.2}{10}\selectfont}]
-        \node at (0,0) {\textbf{Этап обработки кадра}};
-        \node[anchor=east] at (305,0) {\textbf{Среднее время, мс}};
-        \draw[black!60] (0,8) -- (305,8);
-        \foreach \y/\stage/\ms/\labeltime in {
-            19/{Кластеризация точек}/8/{8,0},
-            35/{Проецирование кластеров на изображение}/25.4/{25,4},
-            51/{Сопоставление кластеров и детекций}/0.4/{0,4},
-            67/{Отбор точек внутри детекций}/31.9/{31,9},
-            83/{Построение ориентированных рамок}/1/{1,0}} {
-            \node at (0,\y) {\stage};
-            \fill[structure.fg!80] (174,\y-4) rectangle ++({3.15*\ms},8);
-            \node[anchor=east] at (305,\y) {\labeltime};
-        }
-        \draw[black!60] (0,94) -- (305,94);
-    \end{tikzpicture}\par
+    {\centering\includegraphics[width=\linewidth]{images/True3DPerf.png}\par}
     \medskip
     Среднее время обработки кадра составило \textbf{66,7~мс} при периоде регистрации 100~мс (10~Гц). Больше всего времени занимают два этапа с проецированием точек и коррекцией дисторсии на ЦПУ.\par
     \medskip
@@ -287,7 +270,8 @@
 
 \begin{frame}{Оценка карты по стоимости кратчайших путей}
 	\footnotesize
-	\textbf{PFC-MSE} сравнивает эталонную ($GT$) и оцениваемую ($I$) карты по нормированным стоимостям кратчайших путей от БТС до каждой клетки. Чем меньше PFC-MSE, тем меньше ошибка оценки стоимости пути.\footnote{\fontsize{6}{7}\selectfont Horel J.-B. et al. \href{https://convecs.inria.fr/doc/publications/Horel-Baruffa-Rummelhard-et-al-23.pdf}{A Navigation-Based Evaluation Metric for Probabilistic Occupancy Grids}. IEEE ITSC, 2023.}
+	\textbf{PFC-MSE} сравнивает эталонную ($GT$) и оцениваемую ($I$) карты по нормированным стоимостям кратчайших путей от БТС до каждой клетки. Чем меньше PFC-MSE, тем меньше ошибка оценки стоимости пути\footnotemark[1].
+	\presLinkSource{1}{https://convecs.inria.fr/doc/publications/Horel-Baruffa-Rummelhard-et-al-23.pdf}{A Navigation-Based Evaluation Metric for Probabilistic Occupancy Grids: Pathfinding Cost Mean Squared Error [Текст] / J.-B.~Horel [и~др.] // IEEE ITSC. --- 2023. --- С.~3148--3153.}
 	\[
 		\mathrm{PFC\text{-}MSE}(GT,I) =
 		\frac{\sum_c w_c\bigl(GT_{\mathrm{cost}}(c)-I_{\mathrm{cost}}(c)\bigr)^2}{\sum_c w_c},
@@ -310,7 +294,7 @@
 	\end{tabular*}\par}
 
 	\smallskip
-	До обоих квадратов $10\times10$ шесть шагов. Для обеих оценок $\mathrm{MSE}\approx0{,}03$ и $mJ\approx0{,}98$.
+	До квадратов $10\times10$ по шесть шагов. В обоих случаях $\mathrm{MSE}\approx0{,}03$, $mJ\approx0{,}98$.
 \end{frame}
 \note{
     Вершины графа соответствуют клеткам. Стоимость шага зависит от расстояния между центрами и вероятности занятости конечной клетки. Алгоритм Дейкстры находит самые дешёвые пути от БТС. Для каждой клетки сравниваются нормированные стоимости этих путей на эталонной и построенной картах. Вес $w_c$ равен нулю, если обе карты считают клетку занятой с вероятностью один.
@@ -374,7 +358,7 @@
         Алгоритм & 1 & 2 & 3 & 4 & 5 & Среднее\\
         \midrule
         Б, по лидарам &1218,3&1353,0&1087,5&932,0&505,9&1019,3\\[3pt]
-        П, предложенный &1107,5&1213,9&949,0&850,9&500,5&\textbf{924,4}\\
+        \textbf{П, предложенный} & \textbf{1107,5} & \textbf{1213,9} & \textbf{949,0} & \textbf{850,9} & \textbf{500,5} & \textbf{924,4}\\
         \bottomrule
     \end{tabular*}\par}
     \vspace{9pt}
@@ -555,40 +539,16 @@
 \begin{frame}{Время стандартного цикла обновления}
     \raggedright\fontsize{8.7}{10.4}\selectfont
     Одномерная карта, 8~потоков. Цикл включает сдвиги на 10~клеток, добавление фрагментов по 100~клеток и однократное получение карты.\par
-    \medskip
-    Зависимость среднего времени итерации $t$ от числа клеток $N$ аппроксимирована прямой $t(N)=kN+b$. Наклон $k$ показывает, на сколько возрастает время при увеличении карты на одну клетку.\par
-    \medskip
-    % Наклоны округлены в легенде рис. 4.11б. Отношения приведены по § 4.4,
-    % без повторного деления уже округлённых значений. Исходный график в заметках.
-    \begin{tikzpicture}[x=1pt,y=-1pt,inner sep=0pt,outer sep=0pt,
-        every node/.style={anchor=west,font=\sffamily\fontsize{8.2}{10}\selectfont}]
-        \node at (0,0) {\textbf{Реализация}};
-        \node at (116,0) {\textbf{Наклон} $k$, нс/клетку};
-        \node[anchor=east] at (305,0) {$k_{\text{баз}}/k$};
-        \draw[black!60] (0,8) -- (305,8);
-        \foreach \y/\variant/\slope/\ratio in {
-            19/{Базовая}/2330/{1,0},
-            36/{Расширенная}/376/{6,2},
-            53/{С разделяемой блокировкой}/225/{10,3},
-            70/{Без блокировок}/172/{13,5}} {
-            \node at (0,\y) {\variant};
-            \fill[structure.fg!80] (116,\y-4) rectangle ++({.043*\slope},8);
-            \node[anchor=east] at (246,\y) {\slope};
-            \node[anchor=east] at (305,\y) {\ratio};
-        }
-        \draw[black!60] (0,81) -- (305,81);
-    \end{tikzpicture}\par
-    \medskip
-    У карты без блокировок наклон в \textbf{13,5~раза} меньше, чем у базовой. Двумерное расширение предложено отдельно.\par
-    \medskip
+    {\centering\includegraphics[width=.93\linewidth]{images/_SinglePub_it4.png}\par}
+    \smallskip
+    Зависимость времени итерации от размера карты описана прямой $t(N)=kN+b$. По сравнению с базовой картой наклон $k$ уменьшился в~6,2~раза для расширенной карты, в~10,3~раза для карты с разделяемой блокировкой и в~\textbf{13,5~раза} для карты без блокировок.\par
+    \smallskip
     {\fontsize{7.5}{9}\selectfont\color{black!73}
-    10 размеров карты от 10 до 4000 клеток. AMD Ryzen~5 5600X, 32~ГБ ОЗУ. Значения наклонов и их отношения округлены отдельно.\par}
+    10 размеров карты от 10 до 4000 клеток. AMD Ryzen~5 5600X, 32~ГБ ОЗУ. Двумерное расширение предложено отдельно.\par}
 \end{frame}
 \note{
     \footnotesize
     В этом синтетическом опыте число сдвигов и добавлений за цикл одинаково для всех реализаций. В варианте без блокировок один поток выполняет все сдвиги, а другие могут одновременно добавлять фрагменты. Для модификаций $\widehat N=2N$. В последнем варианте два таких массива занимают $4N$ клеток.
 
-    Прямые построены методом наименьших квадратов по десяти средним значениям времени итерации. Отношение наклонов 13,5 нельзя использовать для пересчёта времени обновления двумерной карты.\par
-    \smallskip
-    {\centering\includegraphics[width=.62\linewidth]{images/_SinglePub_it4.png}\par}
+    Прямые построены методом наименьших квадратов по десяти средним значениям времени итерации. Наклон $k$ показывает, на сколько возрастает время при увеличении карты на одну клетку. Значения наклонов в легенде и их отношения округлены отдельно. Отношение наклонов 13,5 нельзя использовать для пересчёта времени обновления двумерной карты.
 }

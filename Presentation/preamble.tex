@@ -35,13 +35,10 @@
     \noindent\resizebox{\linewidth}{!}{\input{Presentation/images/ads_ru.tex}}\par
     \vspace{11pt}
     По этой модели планировщик определяет траекторию движения БТС с учётом расположения препятствий.\par
-    \vspace{10pt}
-    {\fontsize{7.3}{8.8}\selectfont\color{black!73}
-    Функциональная схема по
-    \href{https://protect.gost.ru/gost/details/e0f9a728-5c79-4a7b-8493-1586c442f8e2}{ГОСТ~Р ИСО~21448–2025},
-    \href{https://normadocs.ru/gost_r_iso_21448-2025}{п.~4.2.3, рис.~9}, с учётом специализации для задачи навигации.\par
-    См. также
-    \href{https://www.nhtsa.gov/sites/nhtsa.gov/files/documents/13882-automateddrivingsystems_092618_v1a_tag.pdf\#page=29}{E.~Thorn и др., DOT HS 812 623, 2018, рис.~3}.\par}
+    \medskip
+    {\footnotesize Схема адаптирована для задачи навигации\textsuperscript{1,\,2}.\par}
+    \presSource{1}{\href{https://protect.gost.ru/gost/details/e0f9a728-5c79-4a7b-8493-1586c442f8e2}{ГОСТ~Р ИСО~21448--2025.} \href{https://normadocs.ru/gost_r_iso_21448-2025}{Дорожные транспортные средства. Безопасность заданной функциональности [Текст] / Росстандарт. --- 2025.}}
+    \presLinkSource{2}{https://www.nhtsa.gov/sites/nhtsa.gov/files/documents/13882-automateddrivingsystems_092618_v1a_tag.pdf}{A Framework for Automated Driving System Testable Cases and Scenarios [Текст] / E.~Thorn, S.~Kimmel, M.~Chaka // NHTSA. --- 2018. --- DOT HS 812 623.}
 \end{frame}
 \note{
     В функциональной модели ГОСТ~Р ИСО~21448–2025 построение модели внешней среды относится к функции <<Восприятие>>. В рассматриваемой системе эту функцию выполняет модуль восприятия. Планировщик получает маршрут и по модели строит траекторию. Управление преобразует её в команды приводам.
@@ -49,7 +46,8 @@
 
 \begin{frame}{Датчики БТС и комплексирование данных}
 	\footnotesize
-	Модель строится по измерениям бортовых датчиков. Каждый тип датчика обладает своими преимуществами и ограничениями\footnote[1]{\fontsize{6}{7}\selectfont An overview of autonomous vehicles sensors and their vulnerability to weather conditions [Текст] / J. Vargas [и др.] // Sensors. --- 2021. --- Т.~21, №~16. --- С.~5397.}:
+	Модель строится по измерениям бортовых датчиков. Каждый тип датчика обладает своими преимуществами и ограничениями\footnotemark[1]:
+	\presLinkSource{1}{https://doi.org/10.3390/s21165397}{An overview of autonomous vehicles sensors and their vulnerability to weather conditions [Текст] / J.~Vargas [и~др.] // Sensors. --- 2021. --- Т.~21, №~16. --- Статья~5397.}
 
 	\begin{table}
 		\fontsize{7}{8.4}\selectfont
@@ -92,7 +90,7 @@
           \vspace{0pt}\includegraphics[width=\linewidth]{Presentation/images/evocargo.png}\par
           \vspace{3pt}
           {\fontsize{7.3}{9}\selectfont\color{black!73}
-          \href{https://evocargo.com/static/slides/11_Russian_Post.webp}{Беспилотный грузовик. Фото «ЭвоКарго»}\par}
+          Беспилотный грузовик «ЭвоКарго»\textsuperscript{1}\par}
     \end{minipage}\hfill%
     \begin{minipage}[t]{.455\linewidth}
           \vspace{0pt}\raggedright\fontsize{8.4}{10.4}\selectfont
@@ -108,6 +106,7 @@
           \vspace{7pt}
           Видеокарты бортовых вычислителей по характеристикам сопоставимы с~NVIDIA GeForce RTX~3050.\par
     \end{minipage}\par
+    \presLinkSource{1}{https://evocargo.com/static/slides/11_Russian_Post.webp}{Беспилотный грузовик [Фотография] / ООО «ЭвоКарго» // Evocargo.}
 \end{frame}
 \note{
     При разработке и внедрении компонента выявлены два ограничения. Точность проецирования данных камеры зависит от описания поверхности движения. Актуальность модели зависит от задержки, с которой в ней учитываются измерения бортовых датчиков.
@@ -116,11 +115,11 @@
 % конкретной машины. Фото иллюстрирует тип БТС. RTX 3050 служит ориентиром.
 
 \begin{frame}{Погрешность проецирования на поверхность}
-    \fontsize{8.7}{10.3}\selectfont\raggedright
-    \begin{minipage}[c]{.464\linewidth}\raggedright
-        Положение точки на дороге определяется пересечением луча камеры с поверхностью движения. Если профиль дороги отклоняется от плоскости, проекция может сместиться.
+    \fontsize{8.3}{9.8}\selectfont\raggedright
+    \begin{minipage}[c]{.55\linewidth}\raggedright
+        Луч камеры пересекает поверхность дороги в искомой точке. Замена реального профиля плоскостью может сместить проекцию.
     \end{minipage}\hfill
-    \begin{minipage}[c]{.51\linewidth}
+    \begin{minipage}[c]{.425\linewidth}
         \centering
         \resizebox{\linewidth}{!}{%
         \begin{tikzpicture}[x=1pt,y=-1pt,inner sep=.5pt,outer sep=0pt,
@@ -144,31 +143,29 @@
         \end{tikzpicture}}
     \end{minipage}
 
-    \par\vspace{5pt}
-    {\fontsize{8.05}{9.45}\selectfont
-    \begin{tabular*}{\linewidth}{@{}p{.27\linewidth}@{\extracolsep{\fill}}p{.318\linewidth}p{.338\linewidth}@{}}
+    \par\smallskip
+    {\fontsize{7.9}{9.2}\selectfont
+    \begin{tabular*}{\linewidth}{@{}p{.247\linewidth}@{\extracolsep{\fill}}p{.344\linewidth}p{.338\linewidth}@{}}
         \toprule
         \textbf{Подход} & \textbf{Преимущества} & \textbf{Недостатки}\\
         \midrule
-        \raggedright Аппроксимация плоскостями~[1,~2] &
-        \raggedright При известной плоскости пересечение с лучом вычисляется аналитически &
-        \raggedright Отклонение профиля от плоскости приводит к погрешности проекции\tabularnewline
+        \raggedright Аппроксимация плоскостями\textsuperscript{1,\,2} &
+        \raggedright Пересечение с лучом вычисляют аналитически &
+        \raggedright Неровности дороги могут сместить проекцию\tabularnewline
         \midrule
-        \raggedright Нейросетевая оценка высоты поверхности~[3,~4] &
-        \raggedright Восстановление рельефа без разбиения на плоские участки &
-        \raggedright В работах~[3,~4] для обучения нужны эталонные высоты\tabularnewline
+        \raggedright Нейросетевая оценка высоты\textsuperscript{3,\,4} &
+        \raggedright Без разбиения дороги на плоские участки &
+        \raggedright Для обучения этих моделей нужны эталонные высоты\tabularnewline
         \bottomrule
     \end{tabular*}\par}
-    \vspace{4pt}
-    {\fontsize{8.25}{9.9}\selectfont
-    В работе [5] при проецировании разметки изображения учтён рельеф. Авторы не исследовали влияние выбора поверхности на погрешность оценки стоимости пути.\par}
-    \vspace{4pt}
-    {\fontsize{7.15}{8.55}\selectfont\color{black!80}
-    \href{https://doi.org/10.1109/83.650851}{[1] Bertozzi, Broggi. GOLD, 1998.}\hfill
-    \href{https://doi.org/10.1109/LRA.2021.3093009}{[2] Lim и др. Patchwork, 2021.}\par
-    \href{https://doi.org/10.1109/IROS45743.2020.9340979}{[3] Paigwar и др. GndNet, 2020.}\hfill
-    \href{https://doi.org/10.1109/TITS.2024.3431671}{[4] Zhao и др. RoadBEV, 2024.}\par
-    \href{https://doi.org/10.1007/978-3-319-67361-5_22}{[5] Maturana и др. Real-Time Semantic Mapping for Autonomous Off-Road Navigation, 2018.}\par}
+    \smallskip
+    Матурана и соавторы\footnotemark[5] учли рельеф при проецировании разметки, но не исследовали влияние выбора поверхности на ошибку оценки стоимости пути.\par
+    \setlength{\footnotesep}{4pt}
+    \presLinkSource{1}{https://doi.org/10.1109/83.650851}{GOLD: A Parallel Real-Time Stereo Vision System for Generic Obstacle and Lane Detection [Текст] / M.~Bertozzi, A.~Broggi // IEEE Trans. Image Process. --- 1998. --- Т.~7, №~1. --- С.~62--81.}
+    \presLinkSource{2}{https://doi.org/10.1109/LRA.2021.3093009}{Patchwork: Concentric Zone-Based Region-Wise Ground Segmentation With Ground Likelihood Estimation Using a 3D LiDAR Sensor [Текст] / H.~Lim [и~др.] // IEEE RA-L. --- 2021. --- Т.~6, №~4. --- С.~6458--6465.}
+    \presLinkSource{3}{https://doi.org/10.1109/IROS45743.2020.9340979}{GndNet: Fast Ground Plane Estimation and Point Cloud Segmentation for Autonomous Vehicles [Текст] / A.~Paigwar [и~др.] // IEEE/RSJ IROS. --- 2020. --- С.~2150--2156.}
+    \presLinkSource{4}{https://doi.org/10.1109/TITS.2024.3431671}{RoadBEV: Road Surface Reconstruction in Bird's Eye View [Текст] / T.~Zhao [и~др.] // IEEE Trans. Intell. Transp. Syst. --- 2024. --- Т.~25, №~11. --- С.~19088--19099.}
+    \presLinkSource{5}{https://doi.org/10.1007/978-3-319-67361-5_22}{Real-Time Semantic Mapping for Autonomous Off-Road Navigation [Текст] / D.~Maturana [и~др.] // Field and Service Robotics. --- Springer, 2018. --- Т.~5. --- С.~335--350.}
 \end{frame}
 \note{
     На подъёме луч встречает дорогу ближе, чем предсказывает плоская модель. Поэтому граница проезжей части смещается. Разметка изображения здесь означает выделенную на нём область проезжей части.

@@ -39,6 +39,12 @@
 % Названия классов элементов можно найти здесь
 % http://www.cpt.univ-mrs.fr/~masson/latex/Beamer-appearance-cheat-sheet.pdf
 
+% Источники нумеруются внутри кадра. Маркеры можно ставить и в таблицах, и на схемах.
+\newcommand{\presSource}[2]{%
+    \footnotetext[#1]{\fontsize{6}{7}\selectfont #2}%
+}
+\newcommand{\presLinkSource}[3]{\presSource{#1}{\href{#2}{#3}}}
+
 % Нумеровать список статей
 % https://tex.stackexchange.com/a/419506/104425
 \setbeamertemplate{bibliography item}{\insertbiblabel}

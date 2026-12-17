@@ -11,11 +11,11 @@
 %%% Положение поясняющих записей (notes) при значении presnotes=2 %%%
 \newcommand{\presposition}{left}  % возможные значения: left, right, top, bottom
 
-%%% Добавление логотипа из файла images/logo на первом слайде %%%
+%%% Логотип и название института на титульном слайде %%%
 \makeatletter
 \@ifundefined{c@logotitle}{
     \newcounter{logotitle}
-    \setcounter{logotitle}{1}       % 0 --- выкл;
+    \setcounter{logotitle}{0}       % 0 --- выкл;
                                     % 1 --- вкл
 }{}
 \makeatother
