@@ -32,7 +32,9 @@
     \fontsize{9.5}{11.6}\selectfont\raggedright
     Для решения задачи навигации БТС использует \textbf{модель окружающего пространства}. Модуль восприятия формирует её по результатам измерений бортовых датчиков.\par
     \vspace{11pt}
-    \noindent\resizebox{\linewidth}{!}{\input{Presentation/images/ads_ru.tex}}\par
+    \noindent\makebox[\linewidth][c]{%
+        \resizebox{.94\paperwidth}{!}{\input{Presentation/images/ads_ru.tex}}%
+    }\par
     \vspace{11pt}
     \presSource{1}{\href{https://protect.gost.ru/gost/details/e0f9a728-5c79-4a7b-8493-1586c442f8e2}{ГОСТ~Р ИСО~21448--2025.} \href{https://normadocs.ru/gost_r_iso_21448-2025}{Дорожные транспортные средства. Безопасность заданной функциональности [Текст] / Росстандарт. --- 2025.}}
     \presLinkSource{2}{https://www.nhtsa.gov/sites/nhtsa.gov/files/documents/13882-automateddrivingsystems_092618_v1a_tag.pdf}{A Framework for Automated Driving System Testable Cases and Scenarios [Текст] / E.~Thorn, S.~Kimmel, M.~Chaka // NHTSA. --- 2018. --- DOT HS 812 623.}
@@ -72,49 +74,109 @@
 	\end{table}
 
 	\vspace{-0.5em}
-	\textbf{Комплексирование данных} разнородных датчиков позволяет частично компенсировать ограничения каждого из них за счёт различий в физических принципах измерения и статистических характеристиках погрешностей.
+	\textbf{Комплексирование данных} датчиков, основанных на разных физических признаках, позволяет компенсировать ограничения каждого из них за счёт различия в распределении вероятностей ошибок.
 \end{frame}
 \note{
     Наблюдается тренд на увеличение числа датчиков на БТС.
     Оба типа комплексирования --- конкурирующее и кооперативное --- используются в предлагаемых алгоритмах.
 }
 
-\begin{frame}{Внедрение компонента системы восприятия}
-    \raggedright\fontsize{9.5}{11.8}\selectfont
-    В рамках исследования разработан компонент системы восприятия, объединяющий данные камер и лидаров при построении модели окружающего пространства. Компонент внедрён на действующем БТС компании «ЭвоКарго».\par
-    \vspace{14pt}
-    \noindent\begin{minipage}[t]{.506\linewidth}
-          \vspace{0pt}\includegraphics[width=\linewidth]{Presentation/images/evocargo.png}\par
-          \vspace{3pt}
-          {\fontsize{7.3}{9}\selectfont\color{black!73}
-          Беспилотный грузовик «ЭвоКарго»\textsuperscript{1}\par}
-    \end{minipage}\hfill%
-    \begin{minipage}[t]{.455\linewidth}
-          \vspace{0pt}\raggedright\fontsize{8.4}{10.4}\selectfont
-          \setlength{\tabcolsep}{2.8pt}\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr@{}}
-           \toprule
-           \textbf{Оборудование} & \textbf{Число}\\
-           \midrule
-           Камеры & 3\\[3pt]
-           Лидары & 3\\[3pt]
-           Бортовые вычислители & 2\\
-           \bottomrule
-          \end{tabular*}\par
-          \vspace{7pt}
-          Видеокарты бортовых вычислителей по характеристикам сопоставимы с~NVIDIA GeForce RTX~3050.\par
-    \end{minipage}\par
-    \presLinkSource{1}{https://evocargo.com/static/slides/11_Russian_Post.webp}{Беспилотный грузовик [Фотография] / ООО «ЭвоКарго» // Evocargo.}
+\begin{frame}{Вычислительные ограничения при внедрении}
+    \makebox[\linewidth][c]{%
+    \begin{minipage}{.93\paperwidth}
+        \raggedright\fontsize{8.9}{10.6}\selectfont
+        Разработанный компонент комплексирования данных камер и лидаров внедрён в систему восприятия грузовика «ВАТС ЭВО 1.1» компании «ЭвоКарго».\par
+        \vspace{5pt}
+        \begin{minipage}[t]{.36\linewidth}
+            \vspace{0pt}\raggedright
+            \includegraphics[width=\linewidth]{Presentation/images/evocargo.png}\par
+            \vspace{5pt}
+            \fontsize{8.3}{10}\selectfont
+            \textbf{Два бортовых вычислителя}\par
+            \fontsize{7.9}{9.5}\selectfont
+            В каждом по 32~ГБ ОЗУ.\par
+            \smallskip
+            \textbf{ЦПУ} Intel Core~i7-9700F\par
+            8~ядер, 8~потоков, кэш 12~МБ.\par
+            3,0~ГГц, Turbo Boost~--- 4,7~ГГц.\par
+            \smallskip
+            \textbf{ГПУ} GeForce RTX~3050\par
+            8~ГБ видеопамяти GDDR6.\par
+            1,55~ГГц, Boost~--- 1,78~ГГц.\par
+        \end{minipage}\hfill%
+        \begin{minipage}[t]{.61\linewidth}
+            \vspace{0pt}\raggedright\fontsize{8.6}{10.3}\selectfont
+            \textbf{Оценка потока данных при частоте 10~Гц}\par
+            \vspace{2pt}
+            {\fontsize{8}{9.6}\selectfont
+            \setlength{\tabcolsep}{2pt}
+            \renewcommand{\arraystretch}{1.08}
+            \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+                \toprule
+                \textbf{Источник} & \textbf{За 100~мс} & \textbf{Поток}\\
+                \midrule
+                3 камеры & 4,93~млн пикселей & 148~МБ/с\\
+                3 лидара & 92,5~тыс. точек & 21~МБ/с\\
+                \midrule
+                \textbf{Всего} &  & \textbf{169~МБ/с}\\
+                \bottomrule
+            \end{tabular*}\par}
+            \vspace{7pt}
+            \textbf{Использование ресурсов одного ГПУ}\par
+            \smallskip
+            {\fontsize{8}{9.6}\selectfont
+            На ГПУ работают 3D-детектор динамических объектов и сеть сегментации тумана в облаке точек лидара.\par}
+            \vspace{5pt}
+            \begin{tikzpicture}[x=\linewidth,y=1pt,inner sep=0pt,outer sep=0pt,
+                every node/.style={font=\sffamily\fontsize{8}{9.6}\selectfont}]
+                \foreach \y/\fraction/\labeltext/\val in
+                  {16/.50/Видеопамять/{4 из 8~ГБ},0/.70/Загрузка ГПУ/{70\,\%}} {
+                    \node[anchor=west] at (0,\y) {\labeltext};
+                    \begin{scope}[shift={(.32,\y)}]
+                        \fill[structure.fg!12] (0,-3.3) rectangle (.45,3.3);
+                        \fill[structure.fg] (0,-3.3) rectangle ({.45*\fraction},3.3);
+                    \end{scope}
+                    \node[anchor=east] at (1,\y) {\textbf{\val}};
+                }
+            \end{tikzpicture}\par
+            \vspace{5pt}
+        \end{minipage}
+    \end{minipage}}
 \end{frame}
 \note{
-    При разработке и внедрении компонента выявлены два ограничения. Точность проецирования данных камеры зависит от описания поверхности движения. Актуальность модели зависит от задержки, с которой в ней учитываются измерения бортовых датчиков.
-}
-% Диссертация, с. 11–12, приложение Г. Оснащение указано автором для
-% конкретной машины. Фото иллюстрирует тип БТС. RTX 3050 служит ориентиром.
+    Компонент должен обрабатывать данные камер и лидаров за период их регистрации. При частоте 10~Гц за каждые 100~мс поступает около 16,9~МБ данных.
 
-\begin{frame}{Неоходимо спроецировать визуальные данные на плоскость движения БТС}
+    Оценка для трёх камер и трёх лидаров получена по двум записям. В первой записи разрешение фронтальной камеры составляет $1920\times1200$ пикселей, двух боковых~--- по $1280\times1024$. После декодирования на пиксель приходится три байта. Во второй записи три лидара дают в среднем 92,5~тыс. точек за один период, по 23~байта на точку.
+
+    Для сравнения указаны базовые частоты и частоты в режиме ускорения по спецификациям Intel Core~i7-9700F и GeForce RTX~3050 с 8~ГБ памяти. По данным диагностики во второй записи средняя загрузка ЦПУ двух вычислителей составила 19,1 и 23,3\,\%, занятость ОЗУ~--- 10,6 и 19,7\,\% соответственно.
+
+    Обе нейронные сети должны продолжать работать на том же ГПУ, что и разработанный компонент. Ограничение по видеопамяти относится к одному вычислителю. Загрузка ГПУ в 70\,\% не позволяет напрямую оценить время работы нового алгоритма.
+
+    Точность проецирования данных камеры зависит от описания поверхности движения. Актуальность модели зависит от задержки, с которой в ней учитываются измерения бортовых датчиков.
+}
+% Внедрение: диссертация, с. 11–12, приложение Г. Оснащение и загрузка ГПУ
+% указаны автором для внедрения, см. также ответ В. В. Мясникову 5/5.
+% Для потока взяты две записи в /mnt/Garage/Bags. Период по header.stamp
+% составляет 100 мс (медиана для каждого из шести каналов).
+% Камеры: TrackerV1Bags/flatword_detections/kalibr-5_n1-008_2023-08-30-10-58-36Z_pac-2230.evo1h_record_default_EXTENDED.bag
+% /vision/{front/center,side/left,side/right}/image/compressed, BGR8 после
+% декодирования. (1920*1200 + 2*1280*1024)*3*10 = 147 763 200 байт/с.
+% Лидары: bugs/kalibr_n1-163_2026-08-17-16-28-50Z_log.record_default.size_1410108769.bag
+% /device/lidar/{left,rear,right}, по 1499 облаков PointCloud2. Сумма средних
+% width*height = 92495,14, point_step = 23 байта. Итого 21 273 881 байт/с.
+% 1 МБ = 10^6 байт. Заголовки сообщений и транспортные расходы исключены.
+% В /diagnostics той же записи по 15 замеров на вычислитель. Средняя загрузка
+% ЦПУ MASTER/WORKER: 19,1 и 23,3 процента, ОЗУ: 10,6 и 19,7 процента.
+
+% Уменьшенный кегль для развёрнутых ссылок на этих двух слайдах.
+\begingroup
+\setbeamerfont{footnote}{size*={5pt}{6pt}}
+\renewcommand{\presSource}[2]{\footnotetext[#1]{#2}}
+\begin{frame}{Проблема учёта рельефа при учёте визуальных данных}
     \fontsize{8.3}{9.8}\selectfont\raggedright
     \begin{minipage}[c]{.625\linewidth}\raggedright
-        \textbf{Проблема:} неверный учёт рельефа поверхности движения снижает точность модели.
+        Неоходимо спроецировать визуальные данные в локальную систему координат БТС.
+        \textbf{Проблема:} неверный учёт рельефа  поверхности движения при проецировании снижает точность модели.
     \end{minipage}\hfill
     \begin{minipage}[c]{.35\linewidth}
         \centering
@@ -134,7 +196,7 @@
               \draw[densely dotted] (85,34) -- (85,59);
               \draw[black!60] (131.8,49) -- (131.8,59);
               \draw[<->,line width=.6pt] (85,57) -- (131.8,57);
-              \node[anchor=north] at (108.4,59) {смещение проекции};
+              \node[anchor=north] at (108.4,59) {ошибка проекции};
               \fill[structure.fg] (85,34) circle (1.95pt);
               \draw[fill=white,line width=.7pt] (131.8,49) circle (1.75pt);
         \end{tikzpicture}}
@@ -147,7 +209,7 @@
         \toprule
         \textbf{Подход} & \textbf{Преимущества} & \textbf{Недостатки}\\
         \midrule
-        \raggedright Аппроксимация геометрическими примитивами\textsuperscript{1,\,2} &
+        \raggedright Аппроксимация геометрическими примитивами (в частности плоскостью)\textsuperscript{1,\,2} &
         \raggedright Низкая вычислительная сложность &
         \raggedright Ограниченная применимость используемой аппроксимации\tabularnewline
         \midrule
@@ -157,7 +219,6 @@
         \bottomrule
     \end{tabular*}\par}
     \smallskip
-    В данной работе предложены алгоритмы проецирования визуальных данных, не использующие геометрические примитивы и обучаемые методы.
     \setlength{\footnotesep}{4pt}
     \presLinkSource{1}{https://doi.org/10.1109/83.650851}{GOLD: A Parallel Real-Time Stereo Vision System for Generic Obstacle and Lane Detection [Текст] / M.~Bertozzi, A.~Broggi // IEEE Trans. Image Process. --- 1998. --- Т.~7, №~1. --- С.~62--81.}
     \presLinkSource{2}{https://doi.org/10.1109/LRA.2021.3093009}{Patchwork: Concentric Zone-Based Region-Wise Ground Segmentation With Ground Likelihood Estimation Using a 3D LiDAR Sensor [Текст] / H.~Lim [и~др.] // IEEE RA-L. --- 2021. --- Т.~6, №~4. --- С.~6458--6465.}
@@ -173,6 +234,7 @@
 % точности на общей выборке нет. Описание источников в Presentation/sources.bib.
 
 \input{Presentation/07_sensors}
+\endgroup
 
 \begin{frame}{Цель и задачи исследования}
 	\footnotesize

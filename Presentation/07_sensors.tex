@@ -42,12 +42,13 @@
     \node[total] at (#1,{\ntot*\heightunit+6.5}) {\ntot};
     \node[yearlbl] at (#1,-7) {#4};
   }
-\begin{frame}{Рост количества датчиков требует разработки новых моделей и алгоритмов их построения}
-    \raggedright\fontsize{8}{9.6}\selectfont
-    \textbf{Проблема:} чем выше автономность БТС, тем больше датчиков требуется для построения модели необходимого качества. Для распространённых алгоритмов их построения в таких сценариях растёт задержка учёта новых измерений, что снижает безопасность движения или ограничивает условия эксплуатции. \par
+\begin{frame}{Проблема увеличения числа датчиков, участвующих в построении модели}
+    \raggedright\fontsize{7}{8.3}\selectfont
+    Рост количества датчиков требует разработки новых моделей и алгоритмов их построения.
+    \textbf{Проблема:} наблюдается тренд увеличения числа датчиков на БТС для достижения более высокого уровня автономности. При росте числа учитываемых данных возникает проблема их комплексирования в условиях ограниченных вычислительных ресурсов. \par
     \vspace{3pt}
-    {\centering\resizebox{.82\linewidth}{!}{%
-    \begin{tikzpicture}[x=1pt,y=.84pt,inner sep=0pt,outer sep=0pt,
+    {\centering\resizebox{.78\linewidth}{!}{%
+    \begin{tikzpicture}[x=1pt,y=.795pt,inner sep=0pt,outer sep=0pt,
           every node/.style={font=\sffamily\fontsize{8.5}{10}\selectfont},
           heading/.style={font=\sffamily\bfseries\fontsize{9.5}{11}\selectfont},
           total/.style={font=\sffamily\bfseries\fontsize{9.5}{10.5}\selectfont},
@@ -60,7 +61,6 @@
           \definecolor{rulecol}{HTML}{B9C1CA}
           \path[use as bounding box] (0,-23) rectangle (307,136);
           \node[heading] at (49,130) {Всего датчиков\textsuperscript{1}};
-          \node at (49,117.5) {Примеры комплектаций};
           \node[heading] at (208,130) {Камеры и лидары коммерческих БТС\textsuperscript{2}};
           \fill[camcol] (162,114.5) rectangle (168,120.5);
           \node[anchor=west] at (171,117.5) {Камеры};
@@ -97,8 +97,12 @@
           \node[brand,anchor=base] at (284.5,-22) {\baiduService{Baidu}};
     \end{tikzpicture}}\par}
     \vspace{3pt}
+    Задача построения модели окружающего пространства в~робототехнике широко~исследована\textsuperscript{3}, однако её решение в~условиях ограниченных вычислительных~ресурсов остаётся предметом исследований\textsuperscript{4}.\par
+    \setlength{\footnotesep}{4pt}
     \presLinkSource{1}{https://standards.ieee.org/wp-content/uploads/2023/10/19-advanced-multigigabit-automotive.pdf}{Advanced Multigigabit Glass Optical Fiber Automotive Ethernet Link and Test Solutions [Презентация] / D.~Harshbarger, S.~Donthu, J.-Y.~Chang // IEEE Ethernet \& IP @ Automotive Technology Day. --- 2023.}
     \presSource{2}{Комплектации БТС [Электронные ресурсы] / \aptivService{Aptiv} (\aptivBMW{Digital Trends}), \kodiakService{Kodiak} (\kodiakIV{Uncrewed Systems Technology}, \kodiakVI{PR Newswire}), \ponyService{Pony.ai} (\ponyAlpha{E.~Khatab [и~др.]}, отчёты за \ponySienna{2024} и \ponyVII{2025}~гг.), \baiduService{Baidu} (\baiduMoon{EE Times}, \baiduRT{PR Newswire}).}
+    \presLinkSource{3}{https://doi.org/10.1109/TNNLS.2024.3495045}{Grid-Centric Traffic Scenario Perception for Autonomous Driving: A Comprehensive Review / Y.~Shi [и~др.] // IEEE TNNLS. --- 2025.}
+    \presLinkSource{4}{https://doi.org/10.1109/TRO.2023.3348305}{GMMap: Memory-Efficient Continuous Occupancy Map Using Gaussian Mixture Model / P.~Z.~X.~Li [и~др.] // IEEE Trans. Robot. --- 2024.}
 \end{frame}
 \note{
     \footnotesize

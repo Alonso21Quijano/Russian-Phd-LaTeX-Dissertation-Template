@@ -10,6 +10,8 @@
   \node at (166,9) {Маршрут и\\положение БТС};
   \node at (266,9) {Скорость и\\курс БТС};
   \foreach \x in {52,166,266} {\draw[flow] (\x,22) -- (\x,35);}
+  \node[stage,anchor=east,text=adsline] at (-7,46) {Модуль};
+  \node[anchor=east,align=right,text=adsline] at (-7,74) {Выходные\\данные};
   \foreach \xa/\xb/\xc/\proc/\res/\bg/\fg in
     {0/104/52/{Восприятие}/{Модель окружающего\\пространства}/structure.fg/white,
      121/211/166/{Планирование}/{Траектория\\движения}/white/adsink,
